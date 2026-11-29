@@ -11,7 +11,7 @@ Dos versiones: **video corto (90 s)** para redes y presentación, y **pitch en v
 - [ ] Cerrar sesión para empezar desde la pantalla de ingreso.
 - [ ] Navegador en vista móvil (F12 → icono de dispositivo → 412×915) o abrir en el celular.
 - [ ] Notificaciones apagadas y escritorio limpio.
-- [ ] Tener a mano la página de aterrizaje: http://localhost:5173/landing.html
+- [ ] Tener a mano la página de aterrizaje: http://localhost:5173/ (página pública)
 - [ ] Respaldo: un video grabado del flujo, por si falla el internet.
 
 **Cómo grabar en Windows:** `Win + G` (Barra de juegos → Capturar) o OBS Studio. Graba en 1080p, micrófono cerca y una sola toma por escena.
@@ -76,6 +76,6 @@ Cualquier integrante debe poder responder:
 
 ## Material de apoyo
 
-- Landing de marketing: `/landing.html`
+- Landing de marketing: `/ (página pública)`
 - Resumen no técnico: [NO_TECNICO.md](NO_TECNICO.md)
 - Documento técnico: [TECNICO.md](TECNICO.md)

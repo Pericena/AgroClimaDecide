@@ -1,0 +1,24 @@
+/* ---- UX: ayuda, guía, accesibilidad ---- */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #0f6b3f; outline-offset: 2px; }
+.nav-plus:focus-visible, .btn-primary:focus-visible { outline-color: #c8f169; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+.head-actions { display: flex; gap: 8px; }
+.round-btn b { font-size: 17px; color: var(--g700); }
+.row-link { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; width: 100%; }
+.row-link b { display: block; font-size: 14px; }
+.row-link small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.tour { align-items: center; text-align: center; padding-top: 24px; }
+.tour h3 { font-size: 19px; }
+.tour .row2 { width: 100%; }
+.tour-ic { width: 62px; height: 62px; border-radius: 20px; background: var(--g100); color: var(--g700); display: grid; place-items: center; }
+.tour-dots { display: flex; gap: 6px; }
+.tour-dots i { width: 22px; height: 5px; border-radius: 5px; background: var(--line); }
+.tour-dots i.on { background: var(--g600); } .tour-dots i.done { background: var(--g100); }
+.help { max-height: 86%; overflow-y: auto; }
+.help-lights { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+.help-lights span { display: flex; align-items: center; gap: 10px; }
+.help-lights b { min-width: 86px; }
+.gloss { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.gloss dt { font-weight: 700; font-size: 13.5px; } .gloss dd { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.offline { position: absolute; left: 0; right: 0; top: 0; z-index: 950; background: #7a5a00; color: #fff; font-size: 12px; font-weight: 600; text-align: center; padding: 6px 10px; }
+.btn, .pill, .nav-item, .decision { min-height: 44px; }

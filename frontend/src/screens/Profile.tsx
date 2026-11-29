@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useApp } from '../AppContext'
 import { Icon } from '../components/Icons'
+import { usePwa } from '../components/pwa'
 import { localISO } from '../data/climate'
 import type { LogType } from '../types'
 
 const ROLE_NAME = { productor: 'Productor', tecnico: 'Técnico / asesor', acopio: 'Acopio / agroindustria' } as const
 const LOG_ICON: Record<LogType, string> = { siembra: 'seed', aplicacion: 'spray', cosecha: 'wheat', nota: 'cal' }
 
-export function Profile({ onPick }: { onPick: (id: string) => void }) {
+export function Profile({ onPick, onHelp }: { onPick: (id: string) => void; onHelp: () => void }) {
+  const pwa = usePwa()
   const { profile, fields, logs, logout, removeField, addLog } = useApp()
   const [note, setNote] = useState('')
   if (!profile) return null
@@ -94,6 +96,27 @@ export function Profile({ onPick }: { onPick: (id: string) => void }) {
         <p>
           Las reglas son simples y explicables, no reemplazan al técnico agrícola. Cuando no hay un dato, se marca como supuesto.
         </p>
+      </div>
+
+      <div className="section-title">
+        <h3>Ayuda y app</h3>
+      </div>
+      <div className="stack-sm">
+        <button className="card row-link" onClick={onHelp}>
+          <span className="ic-sq ic-na"><b aria-hidden>?</b></span>
+          <span className="grow"><b>¿Cómo leo esto?</b><small>Semáforo, términos y fuentes de datos</small></span>
+          <Icon name="right" size={18} />
+        </button>
+        {!pwa.installed && (pwa.canInstall || pwa.isIos) && (
+          <button className="card row-link" onClick={pwa.canInstall ? pwa.install : undefined}>
+            <span className="ic-sq"><Icon name="plus" /></span>
+            <span className="grow">
+              <b>Instalar AgroClima</b>
+              <small>{pwa.canInstall ? 'Añádela a tu pantalla de inicio' : 'En Safari: Compartir → Añadir a pantalla de inicio'}</small>
+            </span>
+          </button>
+        )}
+        {pwa.installed && <p className="muted small">AgroClima está instalada en este dispositivo.</p>}
       </div>
 
       <button className="btn btn-ghost" style={{ marginTop: 14 }} onClick={() => logout()}>

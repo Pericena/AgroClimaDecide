@@ -7,7 +7,7 @@ Prototipo para el Hackathon Regional 2026 (Sede Santa Cruz), Reto 2: *Producir c
 
 La app cruza clima satelital (NASA POWER) y pronóstico (Open-Meteo) con la etapa del cultivo y devuelve un **semáforo** (verde, amarillo, rojo) con explicaciones en lenguaje claro y los números que las respaldan.
 
-> 📘 **Documentación para la evaluación:** [Documento técnico](docs/TECNICO.md) (arquitectura, fuentes de datos, IA, evidencia, ética, costos) · [Resumen no técnico](docs/NO_TECNICO.md) (problema, beneficio, de dónde salen los datos, texto del formulario) · [Guion del video demo y pitch](docs/GUION_DEMO.md) · Página de marketing: `/landing.html` al correr la app.
+> 📘 **Documentación para la evaluación:** [Documento técnico](docs/TECNICO.md) (arquitectura, fuentes de datos, IA, evidencia, ética, costos) · [Resumen no técnico](docs/NO_TECNICO.md) (problema, beneficio, de dónde salen los datos, texto del formulario) · [Guion del video demo y pitch](docs/GUION_DEMO.md) · Página pública: `/` al correr la app. · [Notas de SEO, PWA y UX](docs/NOTAS_MEJORAS.md).
 
 ---
 
@@ -186,7 +186,7 @@ cd frontend
 npm run dev
 ```
 
-Abre http://localhost:5173. En el computador se ve dentro de un marco de teléfono; en el celular ocupa toda la pantalla.
+Abre http://localhost:5173 (página pública) y http://localhost:5173/app/ (la aplicación). En el computador se ve dentro de un marco de teléfono; en el celular ocupa toda la pantalla.
 
 Para verla desde tu celular en la misma red Wi-Fi, usa la dirección `Network` que imprime Vite (por ejemplo `http://192.168.1.20:5173`).
 
@@ -379,21 +379,25 @@ AgroClimaDecide/
 
 ---
 
-## 12. Publicar la app
+## 12. Publicar la app (GitHub Pages, automático)
 
-Opción simple con **Firebase Hosting**:
+Cada `git push` a `main` ejecuta `.github/workflows/deploy.yml`, que compila y publica en:
+
+- Página pública (SEO): https://pericena.github.io/AgroClimaDecide/
+- Aplicación (PWA): https://pericena.github.io/AgroClimaDecide/app/
+
+**Activar cuentas reales en la versión publicada (opcional).** Sin esto, la versión publicada funciona con las cuentas de prueba. Para activar Firebase, en GitHub → Settings → Secrets and variables → Actions, crea un secreto por cada variable del `.env` (`VITE_EVAL_FIREBASE_API_KEY`, etc.) y vuelve a ejecutar el workflow. Después agrega `pericena.github.io` en Firebase → Authentication → Settings → Authorized domains. Las claves web de Firebase son públicas por diseño; la seguridad la dan las reglas de la base de datos.
+
+**Probar la versión de producción en tu PC** (PowerShell):
 
 ```powershell
-npm install -g firebase-tools
-firebase login
-firebase init hosting     # carpeta pública: frontend/dist, app de una sola página: Sí
 cd frontend
+$env:VITE_BASE = "/AgroClimaDecide/"
 npm run build
-cd ..
-firebase deploy --only hosting
+npx vite preview
 ```
 
-Después agrega el dominio publicado en **Authentication → Settings → Authorized domains**. Las variables `VITE_*` se incluyen al compilar, así que haz el `npm run build` con tu `.env` completo.
+**Otra opción: Firebase Hosting** (`firebase init hosting`, carpeta pública `frontend/dist`, `firebase deploy`). En ese caso no definas `VITE_BASE`.
 
 ---
 

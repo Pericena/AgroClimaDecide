@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /AgroClimaDecide/app/
+
+Sitemap: https://pericena.github.io/AgroClimaDecide/sitemap.xml

@@ -43,18 +43,20 @@ export function Home({
   setActiveId,
   openDetail,
   go,
+  onHelp,
 }: {
   activeId: string | null
   setActiveId: (id: string | null) => void
   openDetail: (d: Decision['id']) => void
   go: (t: 'map' | 'new') => void
+  onHelp: () => void
 }) {
   const { profile, fields } = useApp()
   const place = usePlace(activeId)
   const { data: wx, loading, error } = useWeather(place?.lat, place?.lon)
   const ev = useMemo(() => (wx ? evaluate(wx.daily, wx.todayIdx, place?.field?.sowingDate) : null), [wx, place])
 
-  if (profile?.role === 'acopio') return <Zones />
+  if (profile?.role === 'acopio') return <Zones onHelp={onHelp} />
 
   const first = (profile?.name || '').split(' ')[0]
   return (
@@ -64,10 +66,15 @@ export function Home({
           <span className="muted">{greeting()}</span>
           <h1>{first || 'Productor'}</h1>
         </div>
-        <button className="round-btn" aria-label="Alertas" onClick={() => document.getElementById('alertas')?.scrollIntoView({ behavior: 'smooth' })}>
-          <Icon name="bell" />
-          {ev && ev.overall !== 'green' && ev.overall !== 'na' && <span className="badge-dot" />}
-        </button>
+        <div className="head-actions">
+          <button className="round-btn" aria-label="Ayuda: cómo leer la app" onClick={onHelp}>
+            <b aria-hidden>?</b>
+          </button>
+          <button className="round-btn" aria-label="Ir a las alertas" onClick={() => document.getElementById('alertas')?.scrollIntoView({ behavior: 'smooth' })}>
+            <Icon name="bell" />
+            {ev && ev.overall !== 'green' && ev.overall !== 'na' && <span className="badge-dot" />}
+          </button>
+        </div>
       </header>
 
       <div className="chips scroll-x">
@@ -207,7 +214,7 @@ function Tile({ icon, label, value, level }: { icon: string; label: string; valu
 }
 
 /** Vista para acopio y agroindustria: riesgo esperado por zona soyera. */
-function Zones() {
+function Zones({ onHelp }: { onHelp: () => void }) {
   const { munis, profile } = useApp()
   const [zones, setZones] = useState<ZoneRain[] | null>(null)
   const [err, setErr] = useState(false)
@@ -235,6 +242,9 @@ function Zones() {
           <span className="muted">{greeting()}</span>
           <h1>{(profile?.name || 'Acopio').split(' ')[0]}</h1>
         </div>
+        <button className="round-btn" aria-label="Ayuda: cómo leer la app" onClick={onHelp}>
+          <b aria-hidden>?</b>
+        </button>
       </header>
       <section className="weather-card">
         <span className="wc-loc">

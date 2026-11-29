@@ -65,6 +65,9 @@ export function Welcome() {
           </button>
         </div>
 
+        {mode === 'register' && !firebaseReady ? (
+          <p className="notice">Las cuentas nuevas aún no están habilitadas en esta versión. Usa una de las cuentas de prueba de abajo para recorrer la app.</p>
+        ) : (
         <form onSubmit={submit} className="stack">
           {mode === 'register' && (
             <label className="field">
@@ -102,11 +105,16 @@ export function Welcome() {
             {busy ? 'Un momento…' : mode === 'register' ? 'Crear cuenta' : 'Entrar'}
           </button>
         </form>
+        )}
 
-        <div className="or">o</div>
-        <button className="btn btn-ghost" disabled={busy} onClick={() => run(google)}>
-          <GoogleG size={20} /> Continuar con Google
-        </button>
+        {firebaseReady && (
+          <>
+            <div className="or">o</div>
+            <button className="btn btn-ghost" disabled={busy} onClick={() => run(google)}>
+              <GoogleG size={20} /> Continuar con Google
+            </button>
+          </>
+        )}
 
         <section className="demo-accounts">
           <h3>Cuentas de prueba</h3>
@@ -136,7 +144,7 @@ export function Welcome() {
             </button>
           ))}
         </section>
-        {!firebaseReady && <p className="notice">Firebase no está configurado: las cuentas reales no estarán disponibles.</p>}
+        {!firebaseReady && import.meta.env.DEV && <p className="notice">Firebase no está configurado: solo funcionan las cuentas de prueba.</p>}
       </main>
     </div>
   )

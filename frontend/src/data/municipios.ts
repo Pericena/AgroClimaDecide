@@ -18,7 +18,7 @@ export type MuniCollection = FeatureCollection<Polygon, MuniProps>
 
 let cache: Promise<MuniCollection> | null = null
 export function loadMunicipios(): Promise<MuniCollection> {
-  cache ??= fetch('/data/santacruz.geojson').then((r) => r.json())
+  cache ??= fetch(`${import.meta.env.BASE_URL}data/santacruz.geojson`).then((r) => r.json())
   return cache
 }
 

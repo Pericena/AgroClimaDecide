@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AppProvider, useApp } from './AppContext'
 import { Icon } from './components/Icons'
+import { HelpSheet, Tour } from './components/Help'
+import { usePwa } from './components/pwa'
 import { Spinner } from './components/ui'
 import { Welcome, RoleSetup } from './screens/Auth'
 import { Detail } from './screens/Detail'
@@ -19,6 +21,22 @@ function Shell() {
   const [tab, setTab] = useState<Tab>('home')
   const [overlay, setOverlay] = useState<Overlay>(null)
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [help, setHelp] = useState(false)
+  const [tour, setTour] = useState(false)
+  const { online } = usePwa()
+
+  // Accesos directos de la PWA (?tab=map) y guía de primer uso
+  useEffect(() => {
+    const t = new URLSearchParams(location.search).get('tab')
+    if (t === 'map' || t === 'test' || t === 'profile') setTab(t)
+  }, [])
+  useEffect(() => {
+    if (uid && profile && !localStorage.getItem('agro:tour:v1')) setTour(true)
+  }, [uid, profile])
+  const closeTour = () => {
+    localStorage.setItem('agro:tour:v1', '1')
+    setTour(false)
+  }
 
   let body
   if (!ready) body = <div className="screen"><Spinner label="Cargando AgroClima…" /></div>
@@ -41,7 +59,7 @@ function Shell() {
   else
     body = (
       <>
-        {tab === 'home' && <Home activeId={activeId} setActiveId={setActiveId} openDetail={(id) => setOverlay({ kind: 'detail', id })} go={(t) => (t === 'new' ? setOverlay({ kind: 'new' }) : setTab(t))} />}
+        {tab === 'home' && <Home activeId={activeId} setActiveId={setActiveId} openDetail={(id) => setOverlay({ kind: 'detail', id })} go={(t) => (t === 'new' ? setOverlay({ kind: 'new' }) : setTab(t))} onHelp={() => setHelp(true)} />}
         {tab === 'map' && (
           <MapScreen
             onUse={(m) => {
@@ -54,6 +72,7 @@ function Shell() {
         {tab === 'test' && <TestCase />}
         {tab === 'profile' && (
           <Profile
+            onHelp={() => setHelp(true)}
             onPick={(id) => {
               setActiveId(id)
               setTab('home')
@@ -89,7 +108,10 @@ function Shell() {
             {item('profile', 'user', 'Perfil')}
           </nav>
         )}
-        {toast && <div className="toast">{toast}</div>}
+        {!online && <div className="offline" role="status">Sin conexión: mostrando los últimos datos guardados</div>}
+        {help && <HelpSheet onClose={() => setHelp(false)} onTour={() => { setHelp(false); setTour(true) }} />}
+        {tour && <Tour onDone={closeTour} />}
+        {toast && <div className="toast" role="status">{toast}</div>}
       </div>
     </div>
   )

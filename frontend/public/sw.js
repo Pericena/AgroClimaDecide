@@ -2,7 +2,7 @@
    - Navegación: red primero; si no hay red, la última página guardada.
    - Archivos propios (JS, CSS, imágenes, GeoJSON): primero caché y se actualiza en segundo plano.
    - Datos climáticos (NASA POWER / Open-Meteo): NO se cachean aquí; la app ya guarda la última consulta. */
-const VERSION = 'agroclima-v1'
+const VERSION = 'agroclima-v2'
 const SHELL = ['./', 'app/', 'manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'data/santacruz.geojson']
 
 self.addEventListener('install', (event) => {
@@ -58,6 +58,18 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => cached)
       return cached || network
+    }),
+  )
+})
+
+// Al tocar una notificación, se abre (o se enfoca) la app
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = (event.notification.data && event.notification.data.url) || self.registration.scope
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) if ('focus' in c) return c.focus()
+      return self.clients.openWindow(url)
     }),
   )
 })

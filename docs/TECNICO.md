@@ -74,6 +74,7 @@ Los umbrales agronómicos (necesidad de agua por etapa, 50 mm para sembrar, etc.
 | Etapa del cultivo y semáforos de riesgo | No (reglas) | Deben ser auditables: cada alerta se justifica con un número. |
 | **Asistente conversacional** (agente) | **Sí: Gemini con herramientas** | Responde preguntas libres combinando clima, lecturas NASA y plan de siembras. |
 | **Explicación del semáforo** en lenguaje claro | **Sí: Gemini** | Adapta el lenguaje al perfil (simple, técnico, ejecutivo). |
+| **Estimación de agua en las raíces a 3 días** | **Sí: red neuronal con TensorFlow.js en el navegador** | Aprende de la serie histórica de cada lote; se compara con líneas base sin IA (ver 5.6). |
 | Informe PDF | No (plantilla) | El informe debe ser reproducible. |
 | Pronóstico meteorológico | Modelos numéricos de terceros (Open-Meteo) | No lo entrenamos nosotros. |
 
@@ -110,6 +111,23 @@ Ver [EVALUACION_IA.md](EVALUACION_IA.md): 8 casos (decisión, herramientas, perf
 ### 5.5 Notificaciones por Telegram
 
 La persona escribe su usuario (opcional) y toca "Conectar con el bot": Telegram abre el chat con un código y el bot (`backend/telegram_bot.py`) lo vincula (`backend/telegram_enlace.py`). Después la app puede enviarle mensajes. Telegram no permite escribir a un @usuario o teléfono sin que la persona inicie el chat. **Estado:** la pantalla y el código del servidor están listos; falta crear el bot con @BotFather y poner `TELEGRAM_BOT_TOKEN` para probar el envío real. Los avisos automáticos diarios son un paso pendiente.
+
+### 5.6 Modelo con TensorFlow.js en el navegador (`frontend/src/lib/ml.ts`)
+
+- **Qué predice:** el cambio del agua en las raíces (NASA GWETROOT) a +1, +2 y +3 días, a partir de los últimos 7 días de lluvia, temperatura máxima y humedad, más la época del año (seno y coseno del día del año).
+- **Datos:** 3 años de NASA POWER del lote (unas 1 095 observaciones diarias), obtenidos y guardados en caché en el dispositivo.
+- **Modelo:** red densa de 35 entradas, capas de 24 y 12 neuronas (ReLU, regularización L2) y 3 salidas; optimizador Adam. Entrena unas 60 épocas en el dispositivo (alrededor de 10 s en la CPU del navegador); los datos no salen del equipo.
+- **Evaluación honesta:** separación cronológica (80 % más antiguo para entrenar, 20 % más reciente para probar, sin mezclar). Se compara el error medio absoluto contra dos líneas base **sin IA**: persistencia (igual que hoy) y promedio histórico por época del año.
+- **Resultado de una corrida real (lote Don Pedro, San Julián):** error medio de 0,77, 1,21 y 1,62 puntos de % a +1, +2 y +3 días frente a 0,75, 1,34 y 1,82 de la persistencia. El modelo **gana a 2 y 3 días y pierde por poco a 1 día**; mejora promedio del 8 %. La pantalla muestra siempre la tabla completa y dice cuando el modelo no supera a las referencias.
+- **Por qué CPU y `yieldEvery: 'never'`:** la red es muy pequeña, la CPU arranca al instante y evita problemas de WebGL en celulares modestos; el valor por defecto del entrenamiento depende de `requestAnimationFrame` y se queda detenido con la pestaña en segundo plano.
+- **Límites:** es una estimación de la humedad que modela la NASA, no una medición ni un pronóstico del tiempo; un solo lote por corrida; sin ajuste de hiperparámetros; los resultados varían un poco entre entrenamientos.
+
+### 5.7 Alertas en vivo (`frontend/src/lib/alerts.ts`, `AlertsContext.tsx`)
+
+- **Monitoreo:** mientras la app esté abierta o instalada, vuelve a evaluar todos los lotes cada 5, 10 o 30 minutos (a elección), al volver a la pestaña y al recuperar la conexión. Usa el mismo motor de reglas que el semáforo.
+- **Qué detecta:** lluvia en las próximas horas (probabilidad por hora), déficit hídrico, exceso de lluvia, calor, y decisiones críticas (posponer aplicación, riesgo para la cosecha). Solo avisa lo **nuevo** (no repite la misma alerta el mismo día).
+- **Cómo avisa:** aviso superior dentro de la app, sonido propio por urgencia (generado con WebAudio, volumen ajustable), vibración, notificación del sistema (service worker, aparece en la pantalla del celular) y mensaje de Telegram para riesgo alto si el usuario conectó el bot.
+- **Limitación:** con la app completamente cerrada, el navegador no ejecuta código. Para eso hace falta un servidor que envíe notificaciones *push* (Web Push con VAPID) o los avisos por Telegram desde el backend. **Pendiente:** el servidor de envío.
 
 ## 6. Evidencia y casos de prueba
 

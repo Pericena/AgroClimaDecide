@@ -19,6 +19,6 @@
   ],
   "shortcuts": [
     { "name": "Mapa de Santa Cruz", "short_name": "Mapa", "url": "app/?tab=map" },
-    { "name": "Caso de prueba 2023-24", "short_name": "Caso 23-24", "url": "app/?tab=test" }
+    { "name": "Analítica y caso 2023-24", "short_name": "Analítica", "url": "app/?tab=test" }
   ]
 }

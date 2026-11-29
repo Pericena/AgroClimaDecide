@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { AlertsProvider } from './AlertsContext'
 import { AppProvider, useApp } from './AppContext'
+import { AlertBanner, AlertCenter } from './components/AlertCenter'
 import { Icon } from './components/Icons'
 import { HelpSheet, Tour } from './components/Help'
 import { usePwa } from './components/pwa'
@@ -12,7 +14,7 @@ import { MapScreen } from './screens/MapScreen'
 import { NewField } from './screens/NewField'
 import { Notifications } from './screens/Notifications'
 import { Profile } from './screens/Profile'
-import { TestCase } from './screens/TestCase'
+import { Analytics } from './screens/Analytics'
 import type { Decision } from './types'
 
 type Tab = 'home' | 'map' | 'test' | 'profile'
@@ -25,6 +27,7 @@ function Shell() {
   const [activeId, setActiveId] = useState<string | null>(null)
   const [help, setHelp] = useState(false)
   const [tour, setTour] = useState(false)
+  const [center, setCenter] = useState(false)
   const { online } = usePwa()
 
   // Accesos directos de la PWA (?tab=map) y guía de primer uso
@@ -64,7 +67,7 @@ function Shell() {
     body = (
       <>
         {tab === 'home' && profile?.role === 'admin' && <Admin />}
-        {tab === 'home' && profile?.role !== 'admin' && <Home activeId={activeId} setActiveId={setActiveId} openDetail={(id) => setOverlay({ kind: 'detail', id })} go={(t) => (t === 'new' ? setOverlay({ kind: 'new' }) : t === 'notify' ? setOverlay({ kind: 'notify' }) : setTab(t))} onHelp={() => setHelp(true)} />}
+        {tab === 'home' && profile?.role !== 'admin' && <Home activeId={activeId} setActiveId={setActiveId} openDetail={(id) => setOverlay({ kind: 'detail', id })} go={(t) => (t === 'new' ? setOverlay({ kind: 'new' }) : t === 'notify' ? setOverlay({ kind: 'notify' }) : setTab(t))} onHelp={() => setHelp(true)} onAlerts={() => setCenter(true)} />}
         {tab === 'map' && (
           <MapScreen
             onUse={(m) => {
@@ -74,7 +77,7 @@ function Shell() {
             onAdd={(m, c) => setOverlay({ kind: 'new', muni: m, coords: c })}
           />
         )}
-        {tab === 'test' && <TestCase />}
+        {tab === 'test' && <Analytics />}
         {tab === 'profile' && (
           <Profile
             onHelp={() => setHelp(true)}
@@ -110,13 +113,15 @@ function Shell() {
                 <Icon name="plus" size={26} stroke={2.4} />
               </button>
             )}
-            {item('test', 'flask', 'Caso 23-24')}
+            {item('test', 'chart', 'Analítica')}
             {item('profile', 'user', 'Perfil')}
           </nav>
         )}
         {!online && <div className="offline" role="status">Sin conexión: mostrando los últimos datos guardados</div>}
         {help && <HelpSheet onClose={() => setHelp(false)} onTour={() => { setHelp(false); setTour(true) }} />}
         {tour && <Tour onDone={closeTour} />}
+        {center && <AlertCenter onClose={() => setCenter(false)} onSettings={() => { setCenter(false); setOverlay({ kind: 'notify' }) }} />}
+        {ready && uid && profile && <AlertBanner onOpen={() => setCenter(true)} />}
         {toast && <div className="toast" role="status">{toast}</div>}
       </div>
     </div>
@@ -126,7 +131,9 @@ function Shell() {
 export default function App() {
   return (
     <AppProvider>
-      <Shell />
+      <AlertsProvider>
+        <Shell />
+      </AlertsProvider>
     </AppProvider>
   )
 }

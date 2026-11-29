@@ -89,10 +89,10 @@ async function fetchOpenMeteo(lat: number, lon: number): Promise<OMResponse> {
   return res.json()
 }
 
-export async function getWeather(lat: number, lon: number): Promise<Weather> {
+export async function getWeather(lat: number, lon: number, maxAgeMs = 30 * 60 * 1000): Promise<Weather> {
   const today = localISO(new Date())
   const key = `wx:${lat.toFixed(2)},${lon.toFixed(2)}:${today}`
-  const r = await cached(key, 30 * 60 * 1000, async () => {
+  const r = await cached(key, maxAgeMs, async () => {
     const [om, power] = await Promise.all([
       fetchOpenMeteo(lat, lon),
       fetchPower(lat, lon, addDays(today, -30), addDays(today, -1)).catch(() => ({}) as Record<string, PowerDay>),
@@ -229,4 +229,26 @@ export function wxKind(code: number): WxKind {
   if (code >= 95) return 'storm'
   if (code >= 51 && code <= 82) return 'rain'
   return 'cloud'
+}
+
+// ---------- Historial largo (analítica y modelo de IA) ----------
+export async function getHistory(lat: number, lon: number, nDays: number): Promise<DailyWx[]> {
+  const today = localISO(new Date())
+  const r = await cached(`hist:${lat.toFixed(2)},${lon.toFixed(2)}:${nDays}:${today}`, 12 * 3600 * 1000, () =>
+    fetchPower(lat, lon, addDays(today, -nDays), addDays(today, -1)),
+  )
+  const p = r.value
+  return Object.keys(p)
+    .sort()
+    .filter((d) => p[d].rain !== null && p[d].tmax !== null)
+    .map((date) => ({
+      date,
+      tmax: p[date].tmax ?? 30,
+      tmin: p[date].tmin ?? 20,
+      rain: p[date].rain ?? 0,
+      wind: null,
+      soil: p[date].soil,
+      forecast: false,
+      source: 'NASA POWER' as const,
+    }))
 }

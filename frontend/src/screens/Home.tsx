@@ -9,6 +9,8 @@ import { FleetKpis, Kpi } from '../components/Kpis'
 import { Carousel, CropAdviceCard, RotationTimeline, SatelliteCards } from '../components/Satellite'
 import { alertText } from '../components/Share'
 import { Assistant } from '../components/Assistant'
+import { agoText } from '../components/AlertCenter'
+import { useAlerts } from '../AlertsContext'
 import { buildContext } from '../data/ia'
 import { buildReport } from '../lib/report'
 import type { Decision, Field, Level } from '../types'
@@ -48,13 +50,16 @@ export function Home({
   openDetail,
   go,
   onHelp,
+  onAlerts,
 }: {
   activeId: string | null
   setActiveId: (id: string | null) => void
   openDetail: (d: Decision['id']) => void
   go: (t: 'map' | 'new' | 'notify' | 'test') => void
   onHelp: () => void
+  onAlerts: () => void
 }) {
+  const { unread, lastCheck } = useAlerts()
   const { profile, fields, munis, say } = useApp()
   const [ai, setAi] = useState(false)
   const [pdfBusy, setPdfBusy] = useState(false)
@@ -72,14 +77,15 @@ export function Home({
         <div>
           <span className="muted">{greeting()}</span>
           <h1>{first || 'Productor'}</h1>
+          <span className="live-pill"><i /> En vivo · {agoText(lastCheck)}</span>
         </div>
         <div className="head-actions">
           <button className="round-btn" aria-label="Ayuda: cómo leer la app" onClick={onHelp}>
             <b aria-hidden>?</b>
           </button>
-          <button className="round-btn" aria-label="Ir a las alertas" onClick={() => document.getElementById('alertas')?.scrollIntoView({ behavior: 'smooth' })}>
+          <button className="round-btn" aria-label={`Alertas${unread ? `, ${unread} sin leer` : ''}`} onClick={onAlerts}>
             <Icon name="bell" />
-            {ev && ev.overall !== 'green' && ev.overall !== 'na' && <span className="badge-dot" />}
+            {unread > 0 && <span className="badge-n">{unread > 9 ? '9+' : unread}</span>}
           </button>
         </div>
       </header>

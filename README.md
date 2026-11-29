@@ -40,6 +40,9 @@ La app cruza clima satelital (NASA POWER) y pronóstico (Open-Meteo) con la etap
 | **Detalle de decisión** | Por qué se recomienda sembrar, aplicar o cosechar, con gráfico de 14 días. |
 | **Mapa** | Los 56 municipios de Santa Cruz con 5 capas (quemas, salud del suelo, agua en raíces, calor máximo, lluvia anual) y 4 tipos de mapa (claro, calles, satélite, relieve). El usuario puede **marcar su parcela** y ver el clima de 7 días y las lecturas de la NASA solo de ese punto. |
 | **Qué sembrar** | En Inicio y en el Mapa: lecturas de los satélites (quemas, salud de la tierra, calor máximo, agua en las raíces) y la secuencia de siembras recomendada (1ra, 2da, 3ra). |
+| **Analítica dinámica** | Panel que el usuario manipula: variable (lluvia, temperatura, agua en raíces), periodo, agrupación, comparación con el año anterior y umbrales ajustables. Los indicadores y gráficos se recalculan al instante; se puede tocar un indicador para ver los días. |
+| **Modelo de IA en el navegador** | Red neuronal con **TensorFlow.js** que aprende de 3 años de datos de la NASA del lote y estima el agua en las raíces a 1, 2 y 3 días. Muestra su error frente a dos referencias sin IA. |
+| **Alertas en vivo** | Revisa los lotes cada 5, 10 o 30 minutos y avisa al instante con sonido, vibración, aviso en pantalla, notificación del sistema y Telegram. Bandeja de alertas con la campana. |
 | **Asistente con IA** | Agente con Gemini y herramientas (clima, lecturas NASA, plan de siembras). Tres niveles de lenguaje y verificación de cifras. Requiere el backend. |
 | **Informe en PDF** | Documento del lote con semáforo, decisiones, gráfico, lecturas NASA y plan de siembras. Se genera en el dispositivo. |
 | **Avisos por Telegram** | El usuario conecta su Telegram con el bot (Perfil → Notificaciones). Requiere el backend y el token del bot. |

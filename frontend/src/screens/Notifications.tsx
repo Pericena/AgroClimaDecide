@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { useApp } from '../AppContext'
 import { Icon } from '../components/Icons'
 import { TopBar } from '../components/ui'
+import { useAlerts } from '../AlertsContext'
+import { askPermission, notifPermission } from '../lib/alerts'
+import { playAlert } from '../lib/sound'
 import { API_URL, tgConfig, tgEnviar, tgEstado } from '../data/ia'
 import type { NotifyPrefs } from '../types'
 
@@ -15,6 +18,8 @@ export function Notifications({ onBack }: { onBack: () => void }) {
   const [linked, setLinked] = useState<{ vinculado: boolean; usuario: string | null } | null>(null)
   const [busy, setBusy] = useState(false)
   const server = Boolean(API_URL)
+  const al = useAlerts()
+  const [perm, setPerm] = useState(notifPermission())
 
   useEffect(() => {
     if (!server) return
@@ -46,6 +51,68 @@ export function Notifications({ onBack }: { onBack: () => void }) {
     <div className="screen overlay-screen">
       <TopBar title="Notificaciones" onBack={onBack} />
       <p className="muted small">Recibe en tu celular un aviso cuando un lote entre en riesgo, sin abrir la app.</p>
+
+      <section className="card perm">
+        <h4>
+          <Icon name="bell" size={15} /> Alertas en tu celular, al instante
+        </h4>
+        <p className="muted small">
+          Mientras AgroClima esté abierta o instalada, revisa tus lotes cada {al.prefs.intervalMin} minutos y te avisa en cuanto algo cambia: con sonido, vibración y una notificación que aparece en la pantalla.
+        </p>
+        <div className="row2">
+          {perm === 'granted' ? (
+            <span className="chip chip-green"><span className="dot dot-green" /> Notificaciones activadas</span>
+          ) : perm === 'denied' ? (
+            <span className="chip chip-red"><span className="dot dot-red" /> Bloqueadas en el navegador</span>
+          ) : perm === 'unsupported' ? (
+            <span className="chip chip-yellow"><span className="dot dot-yellow" /> Este navegador no las permite</span>
+          ) : (
+            <button className="btn btn-primary btn-sm grow" onClick={async () => setPerm(await askPermission())}>
+              Activar notificaciones
+            </button>
+          )}
+        </div>
+        {perm === 'denied' && <small className="muted">Actívalas en los ajustes del sitio de tu navegador y vuelve aquí.</small>}
+        <div className="switches">
+          <label>
+            <input type="checkbox" checked={al.prefs.sound} onChange={(e) => al.setPrefs({ ...al.prefs, sound: e.target.checked })} />
+            <span><b>Sonido</b><small>Un tono distinto para riesgo alto y atención</small></span>
+          </label>
+          <label>
+            <input type="checkbox" checked={al.prefs.vibrate} onChange={(e) => al.setPrefs({ ...al.prefs, vibrate: e.target.checked })} />
+            <span><b>Vibración</b><small>En celulares compatibles</small></span>
+          </label>
+          <label>
+            <input type="checkbox" checked={al.prefs.system} onChange={(e) => al.setPrefs({ ...al.prefs, system: e.target.checked })} />
+            <span><b>Notificación en la pantalla</b><small>Aparece aunque estés en otra aplicación</small></span>
+          </label>
+        </div>
+        <div className="vol">
+          <span>Volumen</span>
+          <input type="range" min={0} max={1} step={0.1} value={al.prefs.volume} onChange={(e) => al.setPrefs({ ...al.prefs, volume: Number(e.target.value) })} aria-label="Volumen de las alertas" />
+          <button className="link-btn" onClick={() => playAlert('yellow', al.prefs.volume)}>Probar</button>
+        </div>
+        <label className="field">
+          <span>Revisar los lotes cada</span>
+          <select value={al.prefs.intervalMin} onChange={(e) => al.setPrefs({ ...al.prefs, intervalMin: Number(e.target.value) })}>
+            <option value={5}>5 minutos (más rápido)</option>
+            <option value={10}>10 minutos</option>
+            <option value={30}>30 minutos (ahorra datos)</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>Cuándo avisar</span>
+          <select value={al.prefs.sensitivity} onChange={(e) => al.setPrefs({ ...al.prefs, sensitivity: e.target.value as 'normal' | 'alta' })}>
+            <option value="normal">Solo riesgo alto (rojo)</option>
+            <option value="alta">También en atención (amarillo)</option>
+          </select>
+        </label>
+        <div className="row2">
+          <button className="btn btn-ghost btn-sm grow" onClick={() => al.simulate('red')}>Probar alerta roja</button>
+          <button className="btn btn-ghost btn-sm grow" onClick={() => al.simulate('yellow')}>Probar amarilla</button>
+        </div>
+        <small className="muted">Con la app cerrada del todo, los avisos llegan por Telegram (abajo). Las notificaciones con la app cerrada necesitan un servidor de envío, que es una mejora pendiente.</small>
+      </section>
 
       <section className="card how">
         <h4>Cómo se conecta, en 3 pasos</h4>

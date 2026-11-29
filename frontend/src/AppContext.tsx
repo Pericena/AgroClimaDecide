@@ -28,6 +28,7 @@ interface Ctx {
   google: () => Promise<void>
   demo: (role?: Role) => Promise<void>
   logout: () => Promise<void>
+  patchProfile: (patch: Partial<Profile>) => Promise<void>
   completeProfile: (p: { name: string; role: Role; municipio: string }) => Promise<void>
   addField: (f: Omit<Field, 'id' | 'createdAt' | 'crop'>) => Promise<Field>
   removeField: (id: string) => Promise<void>
@@ -209,6 +210,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         await signInWithPopup(requireAuth(), new GoogleAuthProvider())
       },
       demo: (role = 'tecnico') => demoLogin(role),
+      async patchProfile(patch) {
+        if (!profile) return
+        const p = { ...profile, ...patch }
+        const warn = await store.saveProfile(p)
+        setProfile(p)
+        say(warn ?? 'Cambios guardados')
+      },
       async logout() {
         localStorage.removeItem('agro:demo-uid')
         if (auth) await signOut(auth)

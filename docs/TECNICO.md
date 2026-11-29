@@ -66,42 +66,50 @@ Los umbrales agronómicos (necesidad de agua por etapa, 50 mm para sembrar, etc.
 
 ## 5. Inteligencia artificial
 
-### 5.1 Estado actual (honesto)
+### 5.1 Qué módulos usan IA y cuáles no (y por qué)
 
 | Módulo | ¿Usa IA? | Razón |
 |---|---|---|
 | Consulta y fusión de datos climáticos | No | Es ingeniería de datos; una IA no aporta. |
-| Etapa del cultivo y semáforos de riesgo | No (reglas) | Deben ser auditables y explicables; cada alerta se justifica con un número. |
-| Redacción de la explicación en lenguaje claro | **No todavía**: plantillas de texto | **Pendiente:** módulo de IA generativa (5.2). |
+| Etapa del cultivo y semáforos de riesgo | No (reglas) | Deben ser auditables: cada alerta se justifica con un número. |
+| **Asistente conversacional** (agente) | **Sí: Gemini con herramientas** | Responde preguntas libres combinando clima, lecturas NASA y plan de siembras. |
+| **Explicación del semáforo** en lenguaje claro | **Sí: Gemini** | Adapta el lenguaje al perfil (simple, técnico, ejecutivo). |
+| Informe PDF | No (plantilla) | El informe debe ser reproducible. |
 | Pronóstico meteorológico | Modelos numéricos de terceros (Open-Meteo) | No lo entrenamos nosotros. |
 
-> El prototipo hoy **no incluye un modelo de IA propio**. Para el criterio B de la rúbrica falta implementar y evaluar el módulo 5.2.
+### 5.2 Cómo está integrada (`backend/ia_agente.py`)
 
-### 5.2 Módulo de IA propuesto (pendiente de implementar)
+- **Backend propio (FastAPI)** que llama a la API de Gemini (modelo en `GEMINI_MODEL`). La clave `GEMINI_API_KEY` vive solo en el servidor; el navegador no la ve (en Vite solo se exponen variables con prefijo `VITE_`).
+- **Agente con herramientas de solo lectura** (function calling, hasta 4 pasos): `clima_punto` (Open-Meteo + NASA POWER), `lecturas_nasa`, `plan_siembras` y `buscar_municipio`.
+- **El modelo no decide ni calcula.** Recibe el resultado ya calculado por el motor de reglas como contexto, y solo explica y responde.
+- **Verificación numérica:** toda cifra de la respuesta se compara con el contexto y las salidas de las herramientas; las que no aparecen se devuelven como `no_verificados` y la app muestra una advertencia.
+- **Perfiles de lenguaje:** simple (productor), técnico y ejecutivo (acopio y administración).
+- **Seguridad y control de costos:** instrucciones del sistema que ignoran órdenes dentro del contexto, límite de consultas por IP, límites de longitud, caché de 10 minutos y reintento ante cuota agotada.
+- **Fallback:** si el servidor de IA no está o no hay cuota, la app sigue con reglas y datos de la NASA, y lo dice.
+- **Humano en el bucle:** cada respuesta recuerda que es un apoyo y que decide el técnico o el productor.
 
-**Qué hace:** un LLM (por ejemplo Claude) recibe el resultado ya calculado por el motor de reglas (`Evaluation`: cifras, etapa, alertas) y redacta una explicación breve en lenguaje de campo, adaptada al rol (productor, técnico o acopio), y responde preguntas de seguimiento ("¿y si aplico mañana temprano?").
+### 5.3 Comparación con la alternativa sin IA
 
-**Cómo se integra con seguridad**
-- La llamada pasa por un **backend propio** (FastAPI): la clave de API nunca va al navegador.
-- **El LLM no decide ni calcula**: solo recibe cifras ya verificadas y las explica. Se le exige no inventar números.
-- **Verificación automática:** se comprueba que todo número del texto generado exista en la entrada; si no, se descarta y se usa la plantilla determinista.
-- **Fallback sin IA:** si no hay red, token o la respuesta falla, se muestra el texto de plantilla (la app ya funciona así hoy).
-- **Humano en el bucle:** todo mensaje termina con "apoyo a la decisión, consulta a tu técnico"; el técnico es quien valida decisiones críticas.
+Mismos casos y mismos datos para ambas variantes.
 
-### 5.3 Comparación con la alternativa sin IA (plan de evaluación)
-
-Mismos casos de prueba para ambas variantes: la campaña 2023-2024 de San Julián y los 4 lotes de la cuenta Técnico.
-
-| Variante | Qué es | Qué se mide |
+| Aspecto | Sin IA (reglas y plantillas) | Con IA (agente) |
 |---|---|---|
-| **Sin IA** (hoy) | Plantillas de texto sobre el motor de reglas | Referencia |
-| **Con IA** (pendiente) | LLM redactando sobre las mismas cifras | Ver métricas abajo |
+| Responde preguntas libres ("¿y si aplico mañana temprano?") | No | Sí |
+| Combina clima, lecturas NASA y plan de siembras en una respuesta | No | Sí, con herramientas |
+| Adapta el lenguaje al usuario | Un solo texto | Tres niveles |
+| Reproducible y auditable | Totalmente | Parcial: se controla con verificación numérica |
+| Costo y dependencia | Ninguno | Cuota de API y servidor |
+| Riesgo de error | Solo el de los umbrales | Más variable: se mitiga con contexto cerrado y verificación |
 
-Métricas propuestas (a medir, **sin resultados aún**):
-1. **Fidelidad numérica:** % de explicaciones donde todas las cifras coinciden con el motor (meta: 100 % tras la verificación automática).
-2. **Claridad:** puntaje 1–5 dado por 3 a 5 personas del sector (productor, técnico) a ciegas, plantilla vs. IA.
-3. **Tasa de rechazo:** % de textos descartados por la verificación y reemplazados por la plantilla.
-4. **Latencia y costo por explicación.**
+**Decisión:** las reglas deciden el semáforo; la IA solo explica y conversa. Así se gana claridad sin perder trazabilidad.
+
+### 5.4 Evidencia
+
+Ver [EVALUACION_IA.md](EVALUACION_IA.md): 8 casos (decisión, herramientas, perfil ejecutivo, fuera de tema, inyección y pedido de predicción), con fidelidad numérica, uso de herramientas y revisión manual. La evaluación está **parcial**: se agotó la cuota diaria gratuita de Gemini y debe repetirse con `python backend/evaluar_ia.py`. Pendiente: comparar la claridad de las explicaciones contra las plantillas con personas del sector.
+
+### 5.5 Notificaciones por Telegram
+
+La persona escribe su usuario (opcional) y toca "Conectar con el bot": Telegram abre el chat con un código y el bot (`backend/telegram_bot.py`) lo vincula (`backend/telegram_enlace.py`). Después la app puede enviarle mensajes. Telegram no permite escribir a un @usuario o teléfono sin que la persona inicie el chat. **Estado:** la pantalla y el código del servidor están listos; falta crear el bot con @BotFather y poner `TELEGRAM_BOT_TOKEN` para probar el envío real. Los avisos automáticos diarios son un paso pendiente.
 
 ## 6. Evidencia y casos de prueba
 
@@ -144,7 +152,8 @@ Métricas propuestas (a medir, **sin resultados aún**):
 
 | Herramienta | Para qué se usó |
 |---|---|
-| **Claude Code (Anthropic)** | Generación y revisión de código del frontend (React/TypeScript), documentación y datos de ejemplo. |
+| **Claude Code (Anthropic)** | Generación y revisión de código del frontend (React/TypeScript), del backend (FastAPI), documentación y datos de ejemplo. |
+| **Gemini (Google), modelo `gemini-2.5-flash`** | Funciona dentro del producto: asistente y explicaciones con IA. No se usó para programar. |
 
 **Decisiones y componentes del equipo** *(completar con tu equipo antes de la presentación)*:
 - Elección del reto y de la problemática.
@@ -171,6 +180,6 @@ Métricas propuestas (a medir, **sin resultados aún**):
 
 1. Un cultivo, tres decisiones, resolución de clima gruesa.
 2. El "índice de salud del suelo" es una heurística, no una medición.
-3. Sin IA generativa implementada todavía.
+3. La evaluación de la IA es parcial (8 casos; cuota gratuita agotada al repetirla) y falta compararla con personas del sector.
 4. Sin pruebas automáticas ni validación de campo.
 5. Cuentas de prueba locales con contraseña pública.

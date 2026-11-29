@@ -116,13 +116,23 @@
   a:focus-visible, button:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
   header.hero h1 { margin-top: 12px; }
   .ico { width: 20px; height: 20px; vertical-align: -4px; margin-right: 6px; color: var(--g700); }
+  .tour { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: center; margin-top: 30px; }
+  .tour-phone { background: #101814; padding: 9px; border-radius: 36px; width: 285px; margin: 0 auto; box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+  .tour-phone img { display: block; width: 100%; height: auto; border-radius: 28px; aspect-ratio: 538 / 1125; object-fit: cover; object-position: top; background: #f4f6f4; }
+  .tour-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .tour-list li { background: #fff; border-radius: 16px; padding: 14px 16px; cursor: pointer; border: 1.5px solid transparent; display: flex; flex-direction: column; gap: 2px; }
+  .tour-list li.on { border-color: var(--g600); box-shadow: 0 6px 20px rgba(15,107,63,.12); }
+  .tour-list b { font-size: 15px; } .tour-list span { font-size: 13.5px; color: var(--muted); }
+  .tour-bar { height: 4px; background: var(--line); border-radius: 4px; margin-top: 16px; overflow: hidden; } .tour-bar i { display: block; height: 100%; width: 0; background: var(--g600); }
+  .plan .price { color: var(--g700); font-weight: 800; font-size: 15px; margin: 4px 0 8px; } .plan.hot { border-color: var(--g600); box-shadow: 0 8px 26px rgba(15,107,63,.14); }
+  @media (max-width: 820px) { .tour { grid-template-columns: 1fr; gap: 24px; } }
 </style>
 </head>
 <body>
 <a class="skip" href="#problema">Saltar al contenido</a>
 <nav><div class="wrap">
   <a class="logo" href="./" aria-label="AgroClima, inicio"><i><svg viewBox="0 0 48 48"><path d="M10 36c0-12 7-19 24-19 0 13-7 20-19 20" fill="#0b4a2c"/><path d="M33 6s5 5 5 9a5 5 0 0 1-10 0c0-4 5-9 5-9z" fill="#fff"/></svg></i>AgroClima</a>
-  <ul><li><a href="#problema">Problema</a></li><li><a href="#como">Cómo funciona</a></li><li><a href="#datos">Datos</a></li><li><a href="#quien">Para quién</a></li><li><a href="#faq">Preguntas</a></li></ul>
+  <ul><li><a href="#problema">Problema</a></li><li><a href="#como">Cómo funciona</a></li><li><a href="#datos">Datos</a></li><li><a href="#recorrido">Recorrido</a></li><li><a href="#quien">Para quién</a></li><li><a href="#planes">Planes</a></li><li><a href="#jueces">Jueces</a></li></ul>
   <a class="btn" href="app/">Abrir la app</a>
 </div></nav>
 
@@ -166,6 +176,43 @@
   </div>
 </div></section>
 
+
+<section class="alt" id="recorrido"><div class="wrap">
+  <span class="eyebrow" style="color:var(--g600)">Recorrido de la app</span>
+  <h2>Mírala en acción.</h2>
+  <p class="sub">Un recorrido por las pantallas reales de AgroClima, con datos del día. Pasa el mouse o toca para pausar.</p>
+  <div class="tour" id="tour">
+    <div class="tour-phone"><img id="tour-img" src="shots/01-inicio.jpg" alt="Pantalla de AgroClima" width="269" height="562" /></div>
+    <div class="tour-side">
+      <ol class="tour-list" id="tour-list">
+        <li class="on" data-i="0"><b>Tu lote de un vistazo</b><span>Clima de la NASA, semáforo del día y acciones rápidas.</span></li>
+        <li data-i="1"><b>Qué ven los satélites</b><span>Quemas, salud de la tierra, calor y agua en las raíces, y qué sembrar.</span></li>
+        <li data-i="2"><b>Mapa con tu marcador</b><span>Marca tu lote y mira el clima de 7 días solo de ese punto.</span></li>
+        <li data-i="3"><b>Asistente con IA</b><span>Pregunta en palabras simples; usa datos reales y herramientas.</span></li>
+      </ol>
+      <div class="tour-bar"><i id="tour-bar"></i></div>
+      <div class="cta"><a class="btn" href="app/">Probarla ahora</a></div>
+    </div>
+  </div>
+</div></section>
+<script>
+(function () {
+  var shots = ['shots/01-inicio.jpg', 'shots/02-satelites.jpg', 'shots/03-mapa.jpg', 'shots/04-asistente.jpg'];
+  var img = document.getElementById('tour-img'), items = document.querySelectorAll('#tour-list li'), bar = document.getElementById('tour-bar'), box = document.getElementById('tour');
+  var i = 0, t = 0, paused = false, DUR = 5000;
+  function show(n) { i = n; img.src = shots[n]; items.forEach(function (li, k) { li.classList.toggle('on', k === n); }); t = 0; }
+  items.forEach(function (li, k) { li.addEventListener('click', function () { show(k); }); });
+  box.addEventListener('mouseenter', function () { paused = true; });
+  box.addEventListener('mouseleave', function () { paused = false; });
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setInterval(function () {
+    if (paused || reduce) return;
+    t += 100; bar.style.width = (t / DUR * 100) + '%';
+    if (t >= DUR) show((i + 1) % shots.length);
+  }, 100);
+})();
+</script>
+
 <section id="quien"><div class="wrap">
   <span class="eyebrow" style="color:var(--g600)">Para quién</span>
   <h2>Un mismo dato, tres formas de usarlo.</h2>
@@ -199,6 +246,47 @@
   <div class="note"><b>Lo que no hace:</b> no cubre todos los cultivos (por ahora, soya de verano), no predice cuánto vas a cosechar ni mide el suelo en tu lote.</div>
 </div></section>
 
+
+
+<section class="alt" id="producto"><div class="wrap">
+  <span class="eyebrow" style="color:var(--g600)">El producto</span>
+  <h2>Qué incluye AgroClima.</h2>
+  <div class="grid g3">
+    <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12v.01"/></svg><h3>Lecturas de la NASA</h3><p>Quemas, salud de la tierra, calor máximo y agua en las raíces de tu ubicación.</p></div>
+    <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg><h3>Asistente con IA</h3><p>Responde preguntas y explica el semáforo con datos reales; revisa que las cifras sean ciertas.</p></div>
+    <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><h3>Informe en PDF</h3><p>Un documento listo para compartir con el técnico, el banco o la cooperativa.</p></div>
+    <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg><h3>Avisos por Telegram</h3><p>Recibe una alerta cuando un lote entre en riesgo, sin abrir la app.</p></div>
+    <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v18M15 6v14"/></svg><h3>Mapa de Santa Cruz</h3><p>Cuatro tipos de mapa y cinco capas de datos. Marca tu lote y mira su clima.</p></div>
+    <div class="card"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2.2 2.2L15.5 10"/></svg><h3>Panel de administración</h3><p>Para cooperativas y empresas: usuarios, lotes, riesgo global y descarga de datos.</p></div>
+  </div>
+</div></section>
+
+<section id="planes"><div class="wrap">
+  <span class="eyebrow" style="color:var(--g600)">Cómo se ofrece</span>
+  <h2>Una propuesta para cada tipo de usuario.</h2>
+  <p class="sub">Modelo propuesto para validar con el sector. Los precios se definirán con los primeros usuarios piloto.</p>
+  <div class="grid g3">
+    <div class="card plan"><h3>Productor</h3><p class="price">Gratis en el piloto</p><p>Semáforo de sus lotes, qué sembrar, asistente con IA e informe PDF.</p></div>
+    <div class="card plan hot"><h3>Cooperativa y técnicos</h3><p class="price">Suscripción por lotes atendidos</p><p>Panel de cartera, avisos por Telegram a sus productores, informes con su marca y soporte.</p></div>
+    <div class="card plan"><h3>Acopio y agroindustria</h3><p class="price">Suscripción por zonas</p><p>Riesgo esperado por zona, alertas de abastecimiento y exportación de datos.</p></div>
+  </div>
+  <div class="note"><b>Costos y sostenibilidad:</b> las fuentes de datos son abiertas y el cálculo corre en el dispositivo, por lo que cada usuario adicional cuesta muy poco. El gasto principal es el servidor de IA, que se acota guardando las respuestas por lote y por día.</div>
+</div></section>
+
+<section id="jueces"><div class="wrap">
+  <span class="eyebrow" style="color:var(--g600)">Para jueces y evaluadores</span>
+  <h2>Pruébala en un minuto, sin registrarte.</h2>
+  <p class="sub">Entra con un toque desde la pantalla de ingreso. Cada perfil ve la app con datos de ejemplo.</p>
+  <table>
+    <tr><th>Perfil</th><th>Correo</th><th>Qué verás</th></tr>
+    <tr><td>Productor</td><td>productor@agroclima.bo</td><td>Sus lotes, semáforo, qué sembrar, asistente con IA e informe PDF.</td></tr>
+    <tr><td>Técnica</td><td>tecnico@agroclima.bo</td><td>Panel con cartera de 4 lotes de distintos productores ordenada por riesgo.</td></tr>
+    <tr><td>Acopio</td><td>acopio@agroclima.bo</td><td>Riesgo esperado en 10 zonas soyeras para planificar el abastecimiento.</td></tr>
+    <tr><td>Administrador</td><td>admin@agroclima.bo</td><td>Usuarios y roles, parcelas, riesgo global y estado de las fuentes de datos.</td></tr>
+  </table>
+  <p class="sub" style="margin-top:14px">Contraseña de todas las cuentas de prueba: <b>Agro2026!</b></p>
+  <div class="cta"><a class="btn" href="app/">Abrir la app</a></div>
+</div></section>
 
 <section class="alt" id="faq"><div class="wrap">
   <span class="eyebrow" style="color:var(--g600)">Preguntas frecuentes</span>

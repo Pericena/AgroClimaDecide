@@ -4,6 +4,7 @@ import { evaluate, levelName } from '../data/rules'
 import { Icon } from '../components/Icons'
 import { ChartLegend, Dot, RainChart, Spinner, TopBar, useWeather } from '../components/ui'
 import { localISO } from '../data/climate'
+import { buildContext, iaExplicar, type Nivel } from '../data/ia'
 import type { Decision, LogType } from '../types'
 import { usePlace } from './Home'
 
@@ -15,7 +16,10 @@ const LOG_TYPE: Record<Decision['id'], { type: LogType; verb: string }> = {
 
 export function Detail({ activeId, decisionId, onBack }: { activeId: string | null; decisionId: Decision['id']; onBack: () => void }) {
   const place = usePlace(activeId)
-  const { addLog } = useApp()
+  const { addLog, profile, munis } = useApp()
+  const [ai, setAi] = useState<{ texto: string; no: string[] } | null>(null)
+  const [aiBusy, setAiBusy] = useState(false)
+  const [aiErr, setAiErr] = useState<string | null>(null)
   const { data: wx, loading } = useWeather(place?.lat, place?.lon)
   const ev = useMemo(() => (wx ? evaluate(wx.daily, wx.todayIdx, place?.field?.sowingDate) : null), [wx, place])
   const [note, setNote] = useState('')
@@ -54,6 +58,45 @@ export function Detail({ activeId, decisionId, onBack }: { activeId: string | nu
             <p className="tip">
               <Icon name="leaf" size={16} /> {d.tip}
             </p>
+          </section>
+
+          <section className="card ai-card">
+            <div className="between">
+              <h3>
+                <Icon name="spark" size={15} /> Explicación con IA
+              </h3>
+              <span className="ai-badge">Gemini</span>
+            </div>
+            {ai ? (
+              <>
+                <div className="ai-text">{ai.texto.split('\n').filter(Boolean).map((l, i) => <p key={i}>{l.replace(/\*\*/g, '').replace(/^\s*[*•]\s+/, '· ')}</p>)}</div>
+                {ai.no.length > 0 && <small className="warn-note">Verifica estas cifras, no pude confirmarlas en los datos: {ai.no.join(', ')}</small>}
+              </>
+            ) : (
+              <p className="muted small">Pide una explicación en palabras simples de lo que significan estos números para tu lote.</p>
+            )}
+            {aiErr && <p className="notice small">{aiErr}</p>}
+            <button
+              className="btn btn-ghost btn-sm"
+              disabled={aiBusy}
+              onClick={async () => {
+                setAiBusy(true)
+                setAiErr(null)
+                try {
+                  const nivel: Nivel = profile?.role === 'tecnico' ? 'tecnico' : profile?.role === 'productor' ? 'simple' : 'ejecutivo'
+                  const muni = munis.find((m) => m.properties.municipio === (place?.field?.municipio ?? place?.name))?.properties
+                  const r = await iaExplicar({ contexto: buildContext({ name: place?.name ?? '', sub: place?.sub ?? '', sowingDate: place?.field?.sowingDate }, ev, muni), nivel, rol: profile?.role ?? 'productor' })
+                  setAi({ texto: r.texto, no: r.no_verificados })
+                } catch (e) {
+                  const m = (e as Error).message
+                  setAiErr(m === 'sin-servidor' || m.includes('fetch') ? 'El servidor de IA no está conectado en esta versión. La app sigue funcionando con reglas y datos de la NASA.' : m)
+                } finally {
+                  setAiBusy(false)
+                }
+              }}
+            >
+              {aiBusy ? 'Consultando…' : ai ? 'Explicar de nuevo' : 'Explicar con IA'}
+            </button>
           </section>
 
           <section className="card">

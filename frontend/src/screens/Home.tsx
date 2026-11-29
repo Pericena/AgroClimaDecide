@@ -7,7 +7,10 @@ import { Icon, WxIcon } from '../components/Icons'
 import { Chip, Dot, Spinner, useWeather } from '../components/ui'
 import { FleetKpis, Kpi } from '../components/Kpis'
 import { Carousel, CropAdviceCard, RotationTimeline, SatelliteCards } from '../components/Satellite'
-import { ShareButtons, alertText } from '../components/Share'
+import { alertText } from '../components/Share'
+import { Assistant } from '../components/Assistant'
+import { buildContext } from '../data/ia'
+import { buildReport } from '../lib/report'
 import type { Decision, Field, Level } from '../types'
 
 export interface Place {
@@ -49,10 +52,12 @@ export function Home({
   activeId: string | null
   setActiveId: (id: string | null) => void
   openDetail: (d: Decision['id']) => void
-  go: (t: 'map' | 'new') => void
+  go: (t: 'map' | 'new' | 'notify' | 'test') => void
   onHelp: () => void
 }) {
-  const { profile, fields, munis } = useApp()
+  const { profile, fields, munis, say } = useApp()
+  const [ai, setAi] = useState(false)
+  const [pdfBusy, setPdfBusy] = useState(false)
   const place = usePlace(activeId)
   const muni = munis.find((m) => m.properties.municipio === (place?.field?.municipio ?? place?.name))?.properties
   const { data: wx, loading, error } = useWeather(place?.lat, place?.lon)
@@ -86,7 +91,7 @@ export function Home({
           </button>
         ))}
         <button className="pill add" onClick={() => go('new')}>
-          <Icon name="plus" size={16} /> Parcela
+          <Icon name="plus" size={16} /> Lote
         </button>
       </div>
 
@@ -133,7 +138,61 @@ export function Home({
             </div>
           </section>
 
-          <ShareButtons text={alertText(place.name, place.sub, ev)} />
+          <Sec icon="grid" title="Acciones rápidas" note="Desliza" />
+          <Carousel label="Acciones rápidas">
+            <button className="qa ai" role="listitem" onClick={() => setAi(true)}>
+              <span className="qa-ic"><Icon name="spark" size={22} /></span>
+              <span className="lbl">Asistente IA</span>
+            </button>
+            <button
+              className="qa hot"
+              role="listitem"
+              disabled={pdfBusy}
+              onClick={async () => {
+                setPdfBusy(true)
+                try {
+                  await buildReport({ place: place.name, municipio: place.field?.municipio ?? place.sub, sowingDate: place.field?.sowingDate, areaHa: place.field?.areaHa, client: place.field?.client, user: profile?.name ?? '', ev, days: wx.daily, todayIdx: wx.todayIdx, muni })
+                  say('Informe PDF descargado')
+                } catch {
+                  say('No se pudo generar el informe')
+                } finally {
+                  setPdfBusy(false)
+                }
+              }}
+            >
+              <span className="qa-ic"><Icon name="list" size={22} /></span>
+              <span className="lbl">{pdfBusy ? 'Generando…' : 'Informe PDF'}</span>
+            </button>
+            <a className="qa" role="listitem" href={`https://wa.me/?text=${encodeURIComponent(alertText(place.name, place.sub, ev))}`} target="_blank" rel="noopener noreferrer">
+              <span className="qa-ic"><Icon name="mail" size={22} /></span>
+              <span className="lbl">WhatsApp</span>
+            </a>
+            <a className="qa" role="listitem" href={`https://t.me/share/url?url=${encodeURIComponent(window.location.origin)}&text=${encodeURIComponent(alertText(place.name, place.sub, ev))}`} target="_blank" rel="noopener noreferrer">
+              <span className="qa-ic"><Icon name="target" size={22} /></span>
+              <span className="lbl">Telegram</span>
+            </a>
+            <button className="qa" role="listitem" onClick={() => go('notify')}>
+              <span className="qa-ic"><Icon name="bell" size={22} /></span>
+              <span className="lbl">Avisos</span>
+            </button>
+            <button className="qa" role="listitem" onClick={() => go('new')}>
+              <span className="qa-ic"><Icon name="field" size={22} /></span>
+              <span className="lbl">Registrar lote</span>
+            </button>
+            <button className="qa" role="listitem" onClick={() => go('map')}>
+              <span className="qa-ic"><Icon name="map" size={22} /></span>
+              <span className="lbl">Mapa</span>
+            </button>
+            <button className="qa" role="listitem" onClick={() => go('test')}>
+              <span className="qa-ic"><Icon name="chart" size={22} /></span>
+              <span className="lbl">Caso 23-24</span>
+            </button>
+            <button className="qa" role="listitem" onClick={onHelp}>
+              <span className="qa-ic"><Icon name="info" size={22} /></span>
+              <span className="lbl">Ayuda</span>
+            </button>
+          </Carousel>
+          {ai && <Assistant context={buildContext({ name: place.name, sub: place.sub, sowingDate: place.field?.sowingDate }, ev, muni)} role={profile?.role ?? 'productor'} onClose={() => setAi(false)} />}
 
           {place.field ? (
             <section className="card stage-card">
@@ -159,10 +218,10 @@ export function Home({
           ) : (
             <section className="card nudge">
               <p>
-                <strong>Agrega tu parcela</strong> con su fecha de siembra para ver la etapa del cultivo y recomendaciones de aplicación y cosecha.
+                <strong>Registra tu lote</strong> con su fecha de siembra para ver la etapa del cultivo y recomendaciones de aplicación y cosecha.
               </p>
               <button className="btn btn-primary btn-sm" onClick={() => go('new')}>
-                Agregar parcela
+                Registrar lote
               </button>
             </section>
           )}

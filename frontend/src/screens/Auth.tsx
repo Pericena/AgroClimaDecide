@@ -116,32 +116,24 @@ export function Welcome() {
           </>
         )}
 
-        <section className="demo-accounts">
-          <h3>Cuentas de prueba</h3>
+        <section className="demo-accounts" aria-label="Acceso de prueba para jueces">
+          <h3>Acceso para jueces y pruebas</h3>
           <p className="muted small">
-            Toca una cuenta para completar el formulario. Contraseña: <b>Agro2026!</b>
+            Entra con un toque, sin escribir nada. Cada perfil muestra la app con datos de ejemplo. Contraseña: <b>Agro2026!</b>
           </p>
           {DEMO_USERS.map((u) => (
-            <button
-              key={u.email}
-              type="button"
-              className="demo-user"
-              onClick={() => {
-                setMode('login')
-                setEmail(u.email)
-                setPass(u.pass)
-                setError(null)
-              }}
-            >
+            <div key={u.email} className="demo-user">
               <span className="role-ic">
-                <Icon name={u.role === 'productor' ? 'sprout' : u.role === 'tecnico' ? 'chart' : u.role === 'acopio' ? 'wheat' : 'shield'} size={20} />
+                <Icon name={u.role === 'productor' ? 'sprout' : u.role === 'tecnico' ? 'chart' : u.role === 'acopio' ? 'wheat' : 'shield'} size={18} />
               </span>
               <span className="grow">
                 <b>{u.title}</b>
                 <small>{u.email}</small>
               </span>
-              <Icon name="right" size={18} />
-            </button>
+              <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => run(() => login(u.email, u.pass))}>
+                Entrar
+              </button>
+            </div>
           ))}
         </section>
         {!firebaseReady && import.meta.env.DEV && <p className="notice">Firebase no está configurado: solo funcionan las cuentas de prueba.</p>}

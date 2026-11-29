@@ -8,7 +8,7 @@ import type { LogType } from '../types'
 const ROLE_NAME = { productor: 'Productor', tecnico: 'Técnico / asesor', acopio: 'Acopio / agroindustria', admin: 'Administrador' } as const
 const LOG_ICON: Record<LogType, string> = { siembra: 'seed', aplicacion: 'spray', cosecha: 'wheat', nota: 'cal' }
 
-export function Profile({ onPick, onHelp }: { onPick: (id: string) => void; onHelp: () => void }) {
+export function Profile({ onPick, onHelp, onNotify }: { onPick: (id: string) => void; onHelp: () => void; onNotify: () => void }) {
   const pwa = usePwa()
   const { profile, fields, logs, logout, removeField, addLog } = useApp()
   const [note, setNote] = useState('')
@@ -31,10 +31,10 @@ export function Profile({ onPick, onHelp }: { onPick: (id: string) => void; onHe
       {profile.role !== 'acopio' && profile.role !== 'admin' && (
         <>
           <div className="section-title">
-            <h3>Mis parcelas</h3>
+            <h3>Mis lotes</h3>
           </div>
           <div className="stack-sm">
-            {fields.length === 0 && <p className="muted small">Aún no registras parcelas.</p>}
+            {fields.length === 0 && <p className="muted small">Aún no registras lotes.</p>}
             {fields.map((f) => (
               <div className="card field-row" key={f.id}>
                 <button className="grow" onClick={() => onPick(f.id)}>
@@ -102,6 +102,11 @@ export function Profile({ onPick, onHelp }: { onPick: (id: string) => void; onHe
         <h3>Ayuda y app</h3>
       </div>
       <div className="stack-sm">
+        <button className="card row-link" onClick={onNotify}>
+          <span className="ic-sq"><Icon name="bell" /></span>
+          <span className="grow"><b>Notificaciones</b><small>Recibe alertas en tu Telegram</small></span>
+          <Icon name="right" size={18} />
+        </button>
         <button className="card row-link" onClick={onHelp}>
           <span className="ic-sq ic-na"><b aria-hidden>?</b></span>
           <span className="grow"><b>¿Cómo leo esto?</b><small>Semáforo, términos y fuentes de datos</small></span>

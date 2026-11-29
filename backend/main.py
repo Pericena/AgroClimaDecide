@@ -6,12 +6,26 @@ import json
 
 app = FastAPI(title="NASA Agro-Bolivia API", version="2.1.0")
 
+import os
+
+from ia_agente import router as ia_router
+from telegram_enlace import router as telegram_router
+
+# Orígenes permitidos (la app local y la publicada). Se puede ampliar con CORS_ORIGINS="https://a.com,https://b.com"
+ORIGENES = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://pericena.github.io",
+    *[o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()],
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ORIGENES,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
+app.include_router(ia_router)
+app.include_router(telegram_router)
 
 GEOJSON_PATH = "data/municipios_nasa_ready.geojson"
 with open(GEOJSON_PATH, "r", encoding="utf-8") as f:

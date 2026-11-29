@@ -1,5 +1,13 @@
 export type Role = 'productor' | 'tecnico' | 'acopio' | 'admin'
 
+export interface NotifyPrefs {
+  telegram?: string // @usuario (solo para identificarte; Telegram exige conectar el chat con el bot)
+  phone?: string
+  code: string // código secreto que vincula tu chat de Telegram con tu cuenta
+  riesgoAlto: boolean
+  resumen: boolean
+}
+
 export interface Profile {
   uid: string
   name: string
@@ -7,6 +15,7 @@ export interface Profile {
   role: Role
   municipio: string
   createdAt: number
+  notify?: NotifyPrefs
 }
 
 export interface Field {

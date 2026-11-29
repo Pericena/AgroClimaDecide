@@ -167,7 +167,7 @@ export function MapScreen({
             setMarkMode((v) => !v)
             setBaseOpen(false)
           }}
-          aria-label="Marcar mi parcela en el mapa"
+          aria-label="Marcar mi lote en el mapa"
           aria-pressed={markMode}
         >
           <Icon name="target" size={18} />
@@ -194,7 +194,7 @@ export function MapScreen({
 
       {markMode && (
         <div className="map-banner">
-          <Icon name="target" size={16} /> Toca el mapa donde está tu parcela
+          <Icon name="target" size={16} /> Toca el mapa donde está tu lote
           <button onClick={() => setMarkMode(false)}>Cancelar</button>
         </div>
       )}
@@ -238,14 +238,14 @@ export function MapScreen({
               Ver clima y decisiones
             </button>
             <button className="btn btn-ghost btn-sm" onClick={() => onAdd(sel.municipio)}>
-              Agregar parcela
+              Registrar lote
             </button>
           </div>
         </div>
       ) : (
         !markMode && (
           <div className="map-hint">
-            <Icon name="info" size={15} /> Toca un municipio, o usa el botón de objetivo para marcar tu parcela
+            <Icon name="info" size={15} /> Toca un municipio, o usa el botón de objetivo para marcar tu lote
           </div>
         )
       )}
@@ -348,7 +348,7 @@ function PinSheet({
           {p && (
             <div className="row2">
               <button className="btn btn-primary btn-sm" onClick={() => onSave(p.municipio)}>
-                Guardar como parcela
+                Guardar como lote
               </button>
               <button className="btn btn-ghost btn-sm" onClick={() => onUse(p.municipio)}>
                 Ver decisiones

@@ -11,3 +11,6 @@ dist/
 backend/.venv/
 __pycache__/
 *.pyc
+
+# Datos de enlaces de Telegram (privados)
+backend/data/suscripciones.json

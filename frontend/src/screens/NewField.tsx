@@ -1,9 +1,18 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../AppContext'
-import { TopBar } from '../components/ui'
+import { CROP_LIST, CropIcon } from '../components/Crops'
 import { Icon } from '../components/Icons'
+import { TopBar } from '../components/ui'
 
-export function NewField({ onDone, presetMuni, presetCoords }: { onDone: (id?: string) => void; presetMuni?: string; presetCoords?: { lat: number; lon: number } }) {
+export function NewField({
+  onDone,
+  presetMuni,
+  presetCoords,
+}: {
+  onDone: (id?: string) => void
+  presetMuni?: string
+  presetCoords?: { lat: number; lon: number }
+}) {
   const { munis, profile, addField, say } = useApp()
   const names = useMemo(() => munis.map((m) => m.properties.municipio).sort((a, b) => a.localeCompare(b, 'es')), [munis])
   const [name, setName] = useState('')
@@ -11,7 +20,9 @@ export function NewField({ onDone, presetMuni, presetCoords }: { onDone: (id?: s
   const [sowing, setSowing] = useState('')
   const [area, setArea] = useState('')
   const [client, setClient] = useState('')
-  const [custom, setCustom] = useState<{ lat: number; lon: number } | null>(presetCoords ? { lat: +presetCoords.lat.toFixed(4), lon: +presetCoords.lon.toFixed(4) } : null)
+  const [custom, setCustom] = useState<{ lat: number; lon: number } | null>(
+    presetCoords ? { lat: +presetCoords.lat.toFixed(4), lon: +presetCoords.lon.toFixed(4) } : null,
+  )
   const [busy, setBusy] = useState(false)
 
   const m = munis.find((x) => x.properties.municipio === municipio)
@@ -49,10 +60,35 @@ export function NewField({ onDone, presetMuni, presetCoords }: { onDone: (id?: s
 
   return (
     <div className="screen overlay-screen">
-      <TopBar title="Nueva parcela" onBack={() => onDone()} />
+      <TopBar title="Registrar mi lote" onBack={() => onDone()} />
+
+      <section className="card explain">
+        <h4>
+          <Icon name="info" size={15} /> ¿Qué es un lote?
+        </h4>
+        <p>
+          Es el terreno donde cultivas. Al registrarlo, AgroClima mira el clima de ese lugar y te dice <b>cuándo sembrar, aplicar o cosechar</b>.
+        </p>
+        <ol className="mini-steps">
+          <li>
+            <Icon name="pin" size={16} /> Dónde está
+          </li>
+          <li>
+            <Icon name="sprout" size={16} /> Qué cultivas
+          </li>
+          <li>
+            <Icon name="cal" size={16} /> Cuándo sembraste
+          </li>
+        </ol>
+      </section>
+
       <form className="stack" onSubmit={submit}>
+        <div className="form-sec">
+          <span className="fs-n">1</span>
+          <h4>Dónde está tu lote</h4>
+        </div>
         <label className="field">
-          <span>Nombre del lote</span>
+          <span>Nombre (para reconocerlo)</span>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej.: Lote norte" />
         </label>
         <label className="field">
@@ -69,34 +105,56 @@ export function NewField({ onDone, presetMuni, presetCoords }: { onDone: (id?: s
             ))}
           </select>
         </label>
-        <button type="button" className="btn btn-ghost" onClick={locate}>
-          <Icon name="pin" size={18} /> Usar mi ubicación exacta
+        <button type="button" className="btn btn-ghost btn-sm" onClick={locate}>
+          <Icon name="target" size={16} /> Usar mi ubicación exacta (GPS)
         </button>
         {lat !== undefined && lon !== undefined && (
           <p className="muted small">
-            Clima calculado en {lat.toFixed(3)}, {lon.toFixed(3)} {custom ? (presetCoords ? '(el punto que marcaste en el mapa)' : '(tu GPS)') : '(centro del municipio)'}
+            Se calculará el clima en {lat.toFixed(3)}, {lon.toFixed(3)} {custom ? (presetCoords ? '(el punto que marcaste en el mapa)' : '(tu GPS)') : '(centro del municipio)'}.
           </p>
         )}
+
+        <div className="form-sec">
+          <span className="fs-n">2</span>
+          <h4>Qué cultivas</h4>
+        </div>
+        <div className="crop-pick" role="radiogroup" aria-label="Cultivo">
+          {CROP_LIST.map((c) => (
+            <button key={c.id} type="button" role="radio" aria-checked={c.active} disabled={!c.active} className={c.active ? 'on' : ''}>
+              <CropIcon name={c.label} size={24} />
+              <span>{c.label}</span>
+              {!c.active && <small>Pronto</small>}
+            </button>
+          ))}
+        </div>
+        <p className="muted small">Por ahora AgroClima está calibrada para soya de verano. Los demás cultivos llegarán en próximas versiones.</p>
+
+        <div className="form-sec">
+          <span className="fs-n">3</span>
+          <h4>Cuándo sembraste</h4>
+        </div>
         <label className="field">
-          <span>Cultivo</span>
-          <input value="Soja de verano" disabled />
-        </label>
-        <label className="field">
-          <span>Fecha de siembra (si ya sembraste)</span>
+          <span>Fecha de siembra (déjala vacía si aún no sembraste)</span>
           <input type="date" value={sowing} onChange={(e) => setSowing(e.target.value)} />
         </label>
+        <p className="muted small">Con esta fecha calculamos en qué etapa está tu soya y cuánta agua necesita.</p>
+
+        <div className="form-sec">
+          <span className="fs-n">4</span>
+          <h4>Datos opcionales</h4>
+        </div>
         <label className="field">
-          <span>Superficie (ha)</span>
-          <input type="number" min="0" inputMode="decimal" value={area} onChange={(e) => setArea(e.target.value)} placeholder="Opcional" />
+          <span>Superficie (hectáreas)</span>
+          <input type="number" min="0" inputMode="decimal" value={area} onChange={(e) => setArea(e.target.value)} placeholder="Ej.: 120" />
         </label>
         {profile?.role === 'tecnico' && (
           <label className="field">
             <span>Productor o cliente</span>
-            <input value={client} onChange={(e) => setClient(e.target.value)} placeholder="Opcional" />
+            <input value={client} onChange={(e) => setClient(e.target.value)} placeholder="Nombre del productor" />
           </label>
         )}
         <button className="btn btn-primary" disabled={busy || !m}>
-          {busy ? 'Guardando…' : 'Guardar parcela'}
+          {busy ? 'Guardando…' : 'Guardar mi lote'}
         </button>
       </form>
     </div>

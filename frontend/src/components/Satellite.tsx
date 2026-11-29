@@ -1,5 +1,6 @@
 import { cropAdvice, rotationFor, satCards } from '../data/rotation'
 import type { MuniProps } from '../data/municipios'
+import { CropChip } from './Crops'
 import { Icon } from './Icons'
 
 /** Carrusel horizontal con "snap": se desliza con el dedo. */
@@ -44,7 +45,7 @@ export function CropAdviceCard({ p, tmax, soilPct }: { p: MuniProps; tmax: numbe
         <p>{a.text}</p>
         <div className="crop-chips">
           {a.crops.map((c) => (
-            <span key={c}>{c}</span>
+            <CropChip key={c} name={c} />
           ))}
         </div>
       </div>
@@ -67,7 +68,7 @@ export function RotationTimeline({ p }: { p: MuniProps }) {
             <h4>{s.title}</h4>
             <div className="crop-chips">
               {s.crops.map((c) => (
-                <span key={c}>{c}</span>
+                <CropChip key={c} name={c} />
               ))}
             </div>
             <p>{s.text}</p>

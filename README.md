@@ -40,6 +40,9 @@ La app cruza clima satelital (NASA POWER) y pronóstico (Open-Meteo) con la etap
 | **Detalle de decisión** | Por qué se recomienda sembrar, aplicar o cosechar, con gráfico de 14 días. |
 | **Mapa** | Los 56 municipios de Santa Cruz con 5 capas (quemas, salud del suelo, agua en raíces, calor máximo, lluvia anual) y 4 tipos de mapa (claro, calles, satélite, relieve). El usuario puede **marcar su parcela** y ver el clima de 7 días y las lecturas de la NASA solo de ese punto. |
 | **Qué sembrar** | En Inicio y en el Mapa: lecturas de los satélites (quemas, salud de la tierra, calor máximo, agua en las raíces) y la secuencia de siembras recomendada (1ra, 2da, 3ra). |
+| **Asistente con IA** | Agente con Gemini y herramientas (clima, lecturas NASA, plan de siembras). Tres niveles de lenguaje y verificación de cifras. Requiere el backend. |
+| **Informe en PDF** | Documento del lote con semáforo, decisiones, gráfico, lecturas NASA y plan de siembras. Se genera en el dispositivo. |
+| **Avisos por Telegram** | El usuario conecta su Telegram con el bot (Perfil → Notificaciones). Requiere el backend y el token del bot. |
 | **Panel de administración** | Rol Administrador: usuarios y roles, parcelas, riesgo climático global, actividad, estado de las fuentes y descarga en CSV. |
 | **Caso 23-24** | Reconstrucción de la campaña 2023-2024 en San Julián, día por día. |
 | **Perfil** | Parcelas, registro de campaña, fuentes y cerrar sesión. |
@@ -214,23 +217,41 @@ python -m venv .venv
 
 Comprueba en http://127.0.0.1:8000 (debe responder `status: online`) y en http://127.0.0.1:8000/docs.
 
-### 5.3 Bot de Telegram (opcional)
+### 5.3 IA con Gemini (asistente y explicaciones)
 
-1. En Telegram, habla con **@BotFather**, envía `/newbot` y sigue los pasos. Copia el **token**.
-2. Crea el archivo `backend/.env` (también ignorado por git):
+1. Crea una clave en https://aistudio.google.com/apikey.
+2. En el `.env` de la **raíz** agrega (sin prefijo `VITE_`, para que nunca llegue al navegador):
 
 ```env
-TELEGRAM_BOT_TOKEN=pega_aqui_tu_token
+GEMINI_API_KEY=tu_clave
+GEMINI_MODEL=gemini-2.5-flash
 ```
 
-3. Con el backend encendido (5.2), en otra terminal:
+3. Con el backend encendido (5.2) y la app en `npm run dev`, abre **Inicio → Asistente IA**.
+4. Comprueba el estado en http://127.0.0.1:8000/api/ia/estado (`"activa": true`).
+
+El plan gratuito de Gemini tiene una **cuota diaria baja**: si se agota, la app muestra un aviso y sigue funcionando con reglas y datos de la NASA. Las respuestas se guardan 10 minutos para ahorrar cuota.
+
+**Evaluación de la IA:** `python evaluar_ia.py` (dentro de `backend`) ejecuta 8 casos y escribe `docs/EVALUACION_IA.md`.
+
+**App publicada:** el sitio de GitHub Pages no incluye el backend, así que allí el asistente indica que no está conectado. Para una demostración con IA, usa la app local (`npm run dev`) con el backend, o publica el backend en un servicio de hosting y define el secreto `VITE_API_URL`.
+
+### 5.4 Notificaciones por Telegram (opcional)
+
+Telegram no permite enviar mensajes a un @usuario o teléfono sin que la persona inicie el chat. Por eso el flujo es:
+
+1. En Telegram, habla con **@BotFather**, envía `/newbot` y copia el **token**.
+2. Agrega `TELEGRAM_BOT_TOKEN=...` al `.env` de la raíz.
+3. Con el backend encendido, en otra terminal:
 
 ```powershell
 cd backend
 .\.venv\Scripts\python telegram_bot.py
 ```
 
-4. En Telegram, abre tu bot y envíale tu **ubicación**; responde con el diagnóstico de la parcela.
+4. En la app: **Perfil → Notificaciones → Conectar con el bot de Telegram**, pulsa **Iniciar** y envía un mensaje de prueba.
+
+El bot también responde con un diagnóstico si le envías la ubicación GPS de tu parcela.
 
 ---
 
@@ -417,7 +438,7 @@ npx vite preview
 | "No se pudo sincronizar con Firebase" | Las reglas de Realtime Database no están publicadas o la URL es incorrecta. Revisa la sección 4.3. Mientras tanto se guarda en el dispositivo. |
 | Se queda cargando "Consultando NASA POWER…" | Sin internet o la API tardó. Reintenta; si hubo una consulta previa, se usa la copia guardada. |
 | El mapa se ve sin calles | Los mosaicos de CARTO/OpenStreetMap necesitan internet. Los municipios sí se dibujan. |
-| El bot de Telegram no responde | Verifica `TELEGRAM_BOT_TOKEN` en `backend/.env` y que el backend esté encendido en el puerto 8000. |
+| El bot de Telegram no responde | Verifica `TELEGRAM_BOT_TOKEN` en el `.env` y que el backend esté encendido en el puerto 8000. |
 | Quiero cambiar de rol en las cuentas de prueba | Perfil → Cerrar sesión → entra con otra cuenta. |
 | `npm install` muestra avisos de scripts | Son avisos de seguridad de npm; no impiden que la app funcione. |
 

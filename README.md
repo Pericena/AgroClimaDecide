@@ -38,7 +38,9 @@ La app cruza clima satelital (NASA POWER) y pronóstico (Open-Meteo) con la etap
 | **Elección de rol** | Productor, Técnico o Acopio/agroindustria (solo en cuentas nuevas). |
 | **Inicio** | Clima por hora, semáforo del día, etapa del cultivo, KPI y decisiones. |
 | **Detalle de decisión** | Por qué se recomienda sembrar, aplicar o cosechar, con gráfico de 14 días. |
-| **Mapa** | Los 56 municipios de Santa Cruz: presión de quemas, salud del suelo y plan de rotación. |
+| **Mapa** | Los 56 municipios de Santa Cruz con 5 capas (quemas, salud del suelo, agua en raíces, calor máximo, lluvia anual) y 4 tipos de mapa (claro, calles, satélite, relieve). El usuario puede **marcar su parcela** y ver el clima de 7 días y las lecturas de la NASA solo de ese punto. |
+| **Qué sembrar** | En Inicio y en el Mapa: lecturas de los satélites (quemas, salud de la tierra, calor máximo, agua en las raíces) y la secuencia de siembras recomendada (1ra, 2da, 3ra). |
+| **Panel de administración** | Rol Administrador: usuarios y roles, parcelas, riesgo climático global, actividad, estado de las fuentes y descarga en CSV. |
 | **Caso 23-24** | Reconstrucción de la campaña 2023-2024 en San Julián, día por día. |
 | **Perfil** | Parcelas, registro de campaña, fuentes y cerrar sesión. |
 
@@ -157,7 +159,9 @@ Solo necesitas esto para **cuentas reales** (crear cuenta, Google) y para guarda
 }
 ```
 
-Estas reglas hacen que **cada usuario solo lea y escriba sus propios datos**.
+Estas reglas hacen que **cada usuario solo lea y escriba sus propios datos**. Solo las cuentas marcadas como administradoras pueden leer los de todos.
+
+**Crear un administrador real:** primero que esa persona cree su cuenta; luego, en Firebase → Authentication copia su **UID**, y en Realtime Database agrega el nodo `admins/<UID>` con valor `true`. Al entrar, además debe tener `role: "admin"` en `users/<UID>` para ver el panel.
 
 ### 4.4 Qué se guarda en Firebase
 
@@ -241,6 +245,7 @@ Aparecen en la pantalla de ingreso. Toca una para completar el formulario y puls
 | Productor | `productor@agroclima.bo` | `Agro2026!` |
 | Técnica de cooperativa | `tecnico@agroclima.bo` | `Agro2026!` |
 | Acopio / agroindustria | `acopio@agroclima.bo` | `Agro2026!` |
+| Administrador | `admin@agroclima.bo` | `Agro2026!` |
 
 Estas cuentas **viven en el navegador**, no en Firebase. Sus datos de ejemplo se crean al primer ingreso y se conservan después. Si borras los datos del navegador, se vuelven a crear. Cámbialas o quítalas antes de una demostración pública (están en `DEMO_USERS`, archivo `frontend/src/AppContext.tsx`).
 
@@ -251,6 +256,7 @@ Estas cuentas **viven en el navegador**, no en Firebase. Sus datos de ejemplo se
 | **Productor** | Sus lotes, clima y semáforo de la parcela elegida. | Parcelas, superficie y hectáreas en riesgo, lotes en riesgo o favorables, lluvia promedio, lotes por cosechar. |
 | **Técnico** | Igual, con el cliente de cada lote. | "Panel del técnico": productores atendidos y cartera de lotes ordenada por riesgo. |
 | **Acopio** | Riesgo esperado en 10 zonas soyeras de Santa Cruz. | Zonas monitoreadas, % favorables, zonas en riesgo, lluvia prevista y zona más seca. |
+| **Administrador** | Panel con todos los usuarios, parcelas y actividad. | Usuarios por rol, parcelas, superficie, riesgo climático global, estado de NASA POWER / Open-Meteo. |
 
 ### 6.3 Cuentas reales
 

@@ -134,7 +134,7 @@ export function Welcome() {
               }}
             >
               <span className="role-ic">
-                <Icon name={u.role === 'productor' ? 'leaf' : u.role === 'tecnico' ? 'chart' : 'wheat'} size={20} />
+                <Icon name={u.role === 'productor' ? 'sprout' : u.role === 'tecnico' ? 'chart' : u.role === 'acopio' ? 'wheat' : 'shield'} size={20} />
               </span>
               <span className="grow">
                 <b>{u.title}</b>

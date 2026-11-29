@@ -5,7 +5,7 @@ import { usePwa } from '../components/pwa'
 import { localISO } from '../data/climate'
 import type { LogType } from '../types'
 
-const ROLE_NAME = { productor: 'Productor', tecnico: 'Técnico / asesor', acopio: 'Acopio / agroindustria' } as const
+const ROLE_NAME = { productor: 'Productor', tecnico: 'Técnico / asesor', acopio: 'Acopio / agroindustria', admin: 'Administrador' } as const
 const LOG_ICON: Record<LogType, string> = { siembra: 'seed', aplicacion: 'spray', cosecha: 'wheat', nota: 'cal' }
 
 export function Profile({ onPick, onHelp }: { onPick: (id: string) => void; onHelp: () => void }) {
@@ -28,7 +28,7 @@ export function Profile({ onPick, onHelp }: { onPick: (id: string) => void; onHe
         </div>
       </section>
 
-      {profile.role !== 'acopio' && (
+      {profile.role !== 'acopio' && profile.role !== 'admin' && (
         <>
           <div className="section-title">
             <h3>Mis parcelas</h3>

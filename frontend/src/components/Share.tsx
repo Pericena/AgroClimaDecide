@@ -1,18 +1,17 @@
 import type { Evaluation } from '../types'
-import { levelName } from '../data/rules'
 
-const EMOJI = { green: '🟢', yellow: '🟡', red: '🔴', na: '⚪' } as const
+const TAG = { green: 'FAVORABLE', yellow: 'ATENCIÓN', red: 'RIESGO ALTO', na: 'SIN DATO' } as const
 
 /** Mensaje corto y claro, pensado para leerse en el celular dentro de WhatsApp o Telegram. */
 export function alertText(place: string, sub: string, ev: Evaluation): string {
   const m = ev.metrics
   const lines = [
-    `🌱 *AgroClima* · ${place} (${sub})`,
-    `${EMOJI[ev.overall]} ${levelName[ev.overall]}: ${ev.headline}`,
+    `*AgroClima* · ${place} (${sub})`,
+    `Semáforo: ${TAG[ev.overall]}. ${ev.headline}`,
     ev.stage ? `Etapa: ${ev.stage.name}${ev.das !== undefined ? ` (día ${ev.das})` : ''}` : '',
     `Suelo ${m.soil !== null ? (m.soil * 100).toFixed(0) + ' %' : 's/d'} · Lluvia 7 d ${m.rain7.toFixed(0)} mm · Máx. 3 d ${m.tmaxNext3.toFixed(0)} °C`,
     '',
-    ...ev.decisions.filter((d) => d.level !== 'na').map((d) => `${EMOJI[d.level]} ${d.label}: ${d.headline}`),
+    ...ev.decisions.filter((d) => d.level !== 'na').map((d) => `[${TAG[d.level]}] ${d.label}: ${d.headline}`),
     '',
     'Fuente: NASA POWER + Open-Meteo. Apoyo a la decisión, consulta a tu técnico.',
   ]

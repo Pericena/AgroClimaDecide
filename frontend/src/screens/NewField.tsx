@@ -3,7 +3,7 @@ import { useApp } from '../AppContext'
 import { TopBar } from '../components/ui'
 import { Icon } from '../components/Icons'
 
-export function NewField({ onDone, presetMuni }: { onDone: (id?: string) => void; presetMuni?: string }) {
+export function NewField({ onDone, presetMuni, presetCoords }: { onDone: (id?: string) => void; presetMuni?: string; presetCoords?: { lat: number; lon: number } }) {
   const { munis, profile, addField, say } = useApp()
   const names = useMemo(() => munis.map((m) => m.properties.municipio).sort((a, b) => a.localeCompare(b, 'es')), [munis])
   const [name, setName] = useState('')
@@ -11,7 +11,7 @@ export function NewField({ onDone, presetMuni }: { onDone: (id?: string) => void
   const [sowing, setSowing] = useState('')
   const [area, setArea] = useState('')
   const [client, setClient] = useState('')
-  const [custom, setCustom] = useState<{ lat: number; lon: number } | null>(null)
+  const [custom, setCustom] = useState<{ lat: number; lon: number } | null>(presetCoords ? { lat: +presetCoords.lat.toFixed(4), lon: +presetCoords.lon.toFixed(4) } : null)
   const [busy, setBusy] = useState(false)
 
   const m = munis.find((x) => x.properties.municipio === municipio)
@@ -74,7 +74,7 @@ export function NewField({ onDone, presetMuni }: { onDone: (id?: string) => void
         </button>
         {lat !== undefined && lon !== undefined && (
           <p className="muted small">
-            Clima calculado en {lat.toFixed(3)}, {lon.toFixed(3)} {custom ? '(tu GPS)' : '(centro del municipio)'}
+            Clima calculado en {lat.toFixed(3)}, {lon.toFixed(3)} {custom ? (presetCoords ? '(el punto que marcaste en el mapa)' : '(tu GPS)') : '(centro del municipio)'}
           </p>
         )}
         <label className="field">

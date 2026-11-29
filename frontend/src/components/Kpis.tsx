@@ -65,7 +65,7 @@ export function FleetKpis({ onPick }: { onPick: (id: string) => void }) {
         <h3>{isTech ? 'Panel del técnico' : 'Mis indicadores'}</h3>
         <span className="muted small">hoy</span>
       </div>
-      <div className="kpi-grid">
+      <div className="carousel kpi-car">
         <Kpi label={isTech ? 'Productores atendidos' : 'Parcelas'} value={String(isTech ? clients || fields.length : fields.length)} sub={`${fields.length} lotes`} />
         <Kpi label="Superficie" value={`${k ? k.ha.toFixed(0) : '—'} ha`} sub={k && k.haRisk ? `${k.haRisk.toFixed(0)} ha en riesgo` : 'sin ha en riesgo'} tone={k && k.haRisk ? 'red' : 'green'} />
         <Kpi label="Lotes en riesgo" value={k ? String(k.red) : '…'} sub={k ? `${k.yellow} en atención` : ''} tone={k && k.red ? 'red' : 'green'} />

@@ -5,6 +5,7 @@ import { HelpSheet, Tour } from './components/Help'
 import { usePwa } from './components/pwa'
 import { Spinner } from './components/ui'
 import { Welcome, RoleSetup } from './screens/Auth'
+import { Admin } from './screens/Admin'
 import { Detail } from './screens/Detail'
 import { Home } from './screens/Home'
 import { MapScreen } from './screens/MapScreen'
@@ -14,7 +15,7 @@ import { TestCase } from './screens/TestCase'
 import type { Decision } from './types'
 
 type Tab = 'home' | 'map' | 'test' | 'profile'
-type Overlay = { kind: 'detail'; id: Decision['id'] } | { kind: 'new'; muni?: string } | null
+type Overlay = { kind: 'detail'; id: Decision['id'] } | { kind: 'new'; muni?: string; coords?: { lat: number; lon: number } } | null
 
 function Shell() {
   const { ready, uid, profile, needsProfile, toast } = useApp()
@@ -47,6 +48,7 @@ function Shell() {
     body = (
       <NewField
         presetMuni={overlay.muni}
+        presetCoords={overlay.coords}
         onDone={(id) => {
           if (id) {
             setActiveId(id)
@@ -59,14 +61,15 @@ function Shell() {
   else
     body = (
       <>
-        {tab === 'home' && <Home activeId={activeId} setActiveId={setActiveId} openDetail={(id) => setOverlay({ kind: 'detail', id })} go={(t) => (t === 'new' ? setOverlay({ kind: 'new' }) : setTab(t))} onHelp={() => setHelp(true)} />}
+        {tab === 'home' && profile?.role === 'admin' && <Admin />}
+        {tab === 'home' && profile?.role !== 'admin' && <Home activeId={activeId} setActiveId={setActiveId} openDetail={(id) => setOverlay({ kind: 'detail', id })} go={(t) => (t === 'new' ? setOverlay({ kind: 'new' }) : setTab(t))} onHelp={() => setHelp(true)} />}
         {tab === 'map' && (
           <MapScreen
             onUse={(m) => {
               setActiveId('muni:' + m)
               setTab('home')
             }}
-            onAdd={(m) => setOverlay({ kind: 'new', muni: m })}
+            onAdd={(m, c) => setOverlay({ kind: 'new', muni: m, coords: c })}
           />
         )}
         {tab === 'test' && <TestCase />}
@@ -83,7 +86,7 @@ function Shell() {
     )
 
   const showNav = ready && uid && profile && !overlay
-  const canAdd = profile?.role !== 'acopio'
+  const canAdd = profile?.role !== 'acopio' && profile?.role !== 'admin'
   const item = (t: Tab, icon: string, label: string) => (
     <button className={`nav-item ${tab === t ? 'on' : ''}`} onClick={() => setTab(t)} aria-label={label}>
       <Icon name={icon} />
@@ -97,7 +100,7 @@ function Shell() {
         <div className={`content ${tab === 'map' && showNav ? 'no-pad' : ''}`}>{body}</div>
         {showNav && (
           <nav className="nav">
-            {item('home', 'home', profile?.role === 'acopio' ? 'Zonas' : 'Inicio')}
+            {item('home', 'home', profile?.role === 'acopio' ? 'Zonas' : profile?.role === 'admin' ? 'Panel' : 'Inicio')}
             {item('map', 'map', 'Mapa')}
             {canAdd && (
               <button className="nav-plus" onClick={() => setOverlay({ kind: 'new' })} aria-label="Nueva parcela">

@@ -6,6 +6,7 @@ import './auth.css'
 import './share.css'
 import './map.css'
 import './ux.css'
+import './compact.css'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(

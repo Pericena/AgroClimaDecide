@@ -6,6 +6,7 @@ import { evaluate, levelName } from '../data/rules'
 import { Icon, WxIcon } from '../components/Icons'
 import { Chip, Dot, Spinner, useWeather } from '../components/ui'
 import { FleetKpis, Kpi } from '../components/Kpis'
+import { Carousel, CropAdviceCard, RotationTimeline, SatelliteCards } from '../components/Satellite'
 import { ShareButtons, alertText } from '../components/Share'
 import type { Decision, Field, Level } from '../types'
 
@@ -51,8 +52,9 @@ export function Home({
   go: (t: 'map' | 'new') => void
   onHelp: () => void
 }) {
-  const { profile, fields } = useApp()
+  const { profile, fields, munis } = useApp()
   const place = usePlace(activeId)
+  const muni = munis.find((m) => m.properties.municipio === (place?.field?.municipio ?? place?.name))?.properties
   const { data: wx, loading, error } = useWeather(place?.lat, place?.lon)
   const ev = useMemo(() => (wx ? evaluate(wx.daily, wx.todayIdx, place?.field?.sowingDate) : null), [wx, place])
 
@@ -173,29 +175,51 @@ export function Home({
 
           <FleetKpis onPick={(id) => { setActiveId(id); document.querySelector('.content')?.scrollTo({ top: 0, behavior: 'smooth' }) }} />
 
-          <div className="section-title">
-            <h3>Qué decidir hoy</h3>
-          </div>
-          <div className="stack-sm">
+          <Sec icon="target" title="Qué decidir hoy" note="Desliza" />
+          <Carousel label="Decisiones">
             {ev.decisions.map((d) => (
-              <button key={d.id} className="decision" onClick={() => openDetail(d.id)}>
-                <span className={`ic-sq ic-${d.level}`}>
-                  <Icon name={decisionIcon[d.id]} />
+              <button key={d.id} className="dcard" role="listitem" onClick={() => openDetail(d.id)}>
+                <span className="dcard-top">
+                  <span className={`ic-sq ic-${d.level}`}>
+                    <Icon name={decisionIcon[d.id]} size={18} />
+                  </span>
+                  <Dot level={d.level} />
                 </span>
-                <span className="grow">
-                  <b>{d.label}</b>
-                  <small>{d.headline}</small>
-                </span>
-                <Dot level={d.level} />
-                <Icon name="right" size={18} />
+                <b>{d.label}</b>
+                <small>{d.headline}</small>
               </button>
             ))}
-          </div>
+          </Carousel>
+
+          {muni && (
+            <>
+              <Sec icon="satellite" title="Qué ven los satélites de la NASA aquí" note="Desliza" />
+              <p className="muted small">Combina el historial de fuego del municipio con el calor y la humedad de esta ubicación.</p>
+              <SatelliteCards p={muni} tmax={wx.daily[wx.todayIdx]?.tmax ?? null} soilPct={ev.metrics.soil !== null ? ev.metrics.soil * 100 : null} />
+              <CropAdviceCard p={muni} tmax={wx.daily[wx.todayIdx]?.tmax ?? null} soilPct={ev.metrics.soil !== null ? ev.metrics.soil * 100 : null} />
+
+              <Sec icon="sprout" title="Qué debe hacer el agricultor en su parcela" />
+              <p className="muted small">Secuencia recomendada según los datos satelitales para recuperar la tierra y asegurar la cosecha.</p>
+              <RotationTimeline p={muni} />
+            </>
+          )}
           <p className="muted small center src">
             Lluvia y temperatura observadas: NASA POWER · Pronóstico: Open-Meteo. Reglas orientativas: no reemplazan al técnico.
           </p>
         </>
       ) : null}
+    </div>
+  )
+}
+
+function Sec({ icon, title, note }: { icon: string; title: string; note?: string }) {
+  return (
+    <div className="sec">
+      <span className="sec-ic">
+        <Icon name={icon} size={15} />
+      </span>
+      <h3>{title}</h3>
+      {note && <small>{note}</small>}
     </div>
   )
 }
@@ -272,7 +296,7 @@ function Zones({ onHelp }: { onHelp: () => void }) {
         )}
       </section>
       {zones && counts && (
-        <div className="kpi-grid">
+        <div className="carousel kpi-car">
           <Kpi label="Zonas monitoreadas" value={String(zones.length)} sub="soyeras de Santa Cruz" />
           <Kpi label="Zonas favorables" value={`${Math.round(((zones.length - counts.red - counts.yellow) / zones.length) * 100)}%`} tone={counts.red ? 'yellow' : 'green'} />
           <Kpi label="Zonas en riesgo" value={String(counts.red)} sub={`${counts.yellow} en atención`} tone={counts.red ? 'red' : 'green'} />

@@ -24,6 +24,22 @@ const P: Record<string, string> = {
   logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
   fire: 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z',
   chart: 'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3',
+  sprout: 'M12 21v-8M12 13c0-4-2.500-6-7-6 0 4 2.500 6 7 6zM12 15c0-3 2-5 6-5 0 3-2 5-6 5z',
+  tractor: 'M3 16h3M3 13V9h7l2 4h4v3M16 13V8h3l2 5v3M7 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5',
+  cloud: 'M7 18a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.600 1.200A3.400 3.400 0 0 1 17 18z',
+  rain: 'M7 14a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.600 1.200A3.400 3.400 0 0 1 17 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3',
+  layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.500l9 5 9-5',
+  users: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2 20c0-3.500 3-5.500 7-5.500s7 2 7 5.500M17 11a3 3 0 1 0 0-6M18 14.500c2.500.5 4 2.200 4 5',
+  shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2.200 2.200L15.500 10',
+  target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12v.01',
+  satellite: 'M4 20l4-4M9 11l4 4M7 13l-3-3 4-4 3 3M14 10l3-3 4 4-3 3M12 12l3-3M5 5l2 2M17 17l2 2',
+  field: 'M3 19l4-12h10l4 12zM6 15h12M8 11h8M12 7v12',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v.01',
+  copy: 'M9 9h11v11H9zM5 15V4h11',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
 }
 
@@ -46,8 +62,8 @@ export function GoogleG({ size = 22 }: { size?: number }) {
   )
 }
 
-export function WxIcon({ kind, size = 30 }: { kind: WxKind; size?: number }) {
-  const cloud = <path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.600 1.200A3.400 3.400 0 0 1 17 18z" fill="#fff" fillOpacity=".92" />
+export function WxIcon({ kind, size = 30, dark = false }: { kind: WxKind; size?: number; dark?: boolean }) {
+  const cloud = <path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.600 1.200A3.400 3.400 0 0 1 17 18z" fill={dark ? '#9fb0a6' : '#fff'} fillOpacity={dark ? 1 : 0.92} />
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
       {kind === 'sun' && (

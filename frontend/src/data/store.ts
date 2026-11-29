@@ -54,7 +54,37 @@ async function writeItem<T extends { id: string }>(uid: string, node: 'fields' |
   return null
 }
 
+export interface AllData {
+  profiles: Profile[]
+  fields: Field[]
+  logs: (LogEntry & { uid: string })[]
+}
+
+/** Solo para el administrador: lee los datos de todos los usuarios. */
+async function listAll(uid: string): Promise<AllData> {
+  const out: AllData = { profiles: [], fields: [], logs: [] }
+  if (isDemo(uid)) {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) ?? ''
+      if (!k.startsWith('agro:profile:demo-')) continue
+      const u = k.slice('agro:profile:'.length)
+      const p = lsGet<Profile | null>(`profile:${u}`, null)
+      if (p) out.profiles.push(p)
+      Object.values(lsGet<Dict<Field>>(`fields:${u}`, {})).forEach((f) => out.fields.push({ ...f, owner: u } as Field))
+      Object.values(lsGet<Dict<LogEntry>>(`logs:${u}`, {})).forEach((l) => out.logs.push({ ...l, uid: u }))
+    }
+    return out
+  }
+  if (!db) return out
+  const [users, fields, logs] = await Promise.all([get(ref(db, 'users')), get(ref(db, 'fields')), get(ref(db, 'logs'))])
+  out.profiles = Object.values((users.val() ?? {}) as Dict<Profile>)
+  Object.entries((fields.val() ?? {}) as Dict<Dict<Field>>).forEach(([u, d]) => Object.values(d).forEach((f) => out.fields.push({ ...f, owner: u } as Field)))
+  Object.entries((logs.val() ?? {}) as Dict<Dict<LogEntry>>).forEach(([u, d]) => Object.values(d).forEach((l) => out.logs.push({ ...l, uid: u })))
+  return out
+}
+
 export const store = {
+  listAll,
   async getProfile(uid: string): Promise<Profile | null> {
     if (!isDemo(uid) && db) {
       try {

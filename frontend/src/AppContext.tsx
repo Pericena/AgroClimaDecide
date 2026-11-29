@@ -38,6 +38,7 @@ export const DEMO_USERS: { email: string; pass: string; role: Role; name: string
   { email: 'productor@agroclima.bo', pass: 'Agro2026!', role: 'productor', name: 'Carlos Mamani', title: 'Productor' },
   { email: 'tecnico@agroclima.bo', pass: 'Agro2026!', role: 'tecnico', name: 'Ana Rojas', title: 'Técnica de cooperativa' },
   { email: 'acopio@agroclima.bo', pass: 'Agro2026!', role: 'acopio', name: 'Acopio Oriente', title: 'Acopio / agroindustria' },
+  { email: 'admin@agroclima.bo', pass: 'Agro2026!', role: 'admin', name: 'Administración AgroClima', title: 'Administrador' },
 ]
 
 const AppCtx = createContext<Ctx | null>(null)
@@ -119,60 +120,63 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return auth
   }
 
+  const seedDemo = async (role: Role) => {
+    const id = 'demo-' + role
+    const du = DEMO_USERS.find((d) => d.role === role)!
+    // La cuenta de prueba conserva sus datos entre ingresos: solo se siembra la primera vez
+    if (await store.getProfile(id)) return
+    const ms = munis.length ? munis : (await loadMunicipios()).features
+    const p: Profile = { uid: id, name: du.name, email: du.email, role, municipio: 'San Julián', createdAt: Date.now() - (role === 'productor' ? 9 : role === 'tecnico' ? 21 : 33) * 86400000 }
+    await store.saveProfile(p)
+    const ago = (d: number) => new Date(Date.now() - d * 86400000).toISOString().slice(0, 10)
+    const seeds: Record<Role, { name: string; muni: string; das: number; ha: number; client?: string }[]> = {
+      productor: [
+        { name: 'Lote Norte', muni: 'San Julián', das: 52, ha: 120 },
+        { name: 'Lote Sur', muni: 'San Julián', das: 18, ha: 80 },
+      ],
+      tecnico: [
+        { name: 'Lote Don Pedro', muni: 'San Julián', das: 52, ha: 120, client: 'Pedro Mamani' },
+        { name: 'Lote Cooperativa', muni: 'Cuatro Cañadas', das: 85, ha: 200, client: 'Coop. Cuatro Cañadas' },
+        { name: 'Lote Rojas', muni: 'Pailón', das: 112, ha: 60, client: 'Familia Rojas' },
+        { name: 'Lote Yapacaní', muni: 'Yapacaní', das: 28, ha: 90, client: 'Luis Quispe' },
+      ],
+      acopio: [],
+      admin: [],
+    }
+    const created: Field[] = []
+    for (const s of seeds[role]) {
+      const muni = ms.find((m) => m.properties.municipio === s.muni)
+      if (!muni) continue
+      const f: Field = {
+        id: newId(),
+        name: s.name,
+        municipio: s.muni,
+        lat: muni.properties.lat,
+        lon: muni.properties.lon,
+        crop: 'soja',
+        sowingDate: ago(s.das),
+        areaHa: s.ha,
+        client: s.client,
+        createdAt: Date.now() + created.length,
+      }
+      created.push(f)
+      await store.saveField(id, f)
+    }
+    if (created[0]) {
+      await store.saveLog(id, { id: newId(), fieldId: created[0].id, type: 'siembra', date: ago(52), text: 'Siembra directa, variedad intacta', createdAt: Date.now() - 52 * 86400000 })
+      await store.saveLog(id, { id: newId(), fieldId: created[0].id, type: 'aplicacion', date: ago(20), text: 'Herbicida post-emergente, 2 L/ha', createdAt: Date.now() - 20 * 86400000 })
+    }
+  }
+
   const demoLogin = async (role: Role) => {
     const id = 'demo-' + role
     localStorage.setItem('agro:demo-uid', id)
     const du = DEMO_USERS.find((d) => d.role === role)!
-    // La cuenta de prueba conserva sus datos entre ingresos: solo se siembra la primera vez
-    if (!(await store.getProfile(id))) {
-      const ms = munis.length ? munis : (await loadMunicipios()).features
-          const p: Profile = {
-            uid: id,
-            name: du.name,
-            email: du.email,
-            role,
-            municipio: 'San Julián',
-            createdAt: Date.now(),
-          }
-          await store.saveProfile(p)
-          const ago = (d: number) => new Date(Date.now() - d * 86400000).toISOString().slice(0, 10)
-          const seeds: Record<Role, { name: string; muni: string; das: number; ha: number; client?: string }[]> = {
-            productor: [
-              { name: 'Lote Norte', muni: 'San Julián', das: 52, ha: 120 },
-              { name: 'Lote Sur', muni: 'San Julián', das: 18, ha: 80 },
-            ],
-            tecnico: [
-              { name: 'Lote Don Pedro', muni: 'San Julián', das: 52, ha: 120, client: 'Pedro Mamani' },
-              { name: 'Lote Cooperativa', muni: 'Cuatro Cañadas', das: 85, ha: 200, client: 'Coop. Cuatro Cañadas' },
-              { name: 'Lote Rojas', muni: 'Pailón', das: 112, ha: 60, client: 'Familia Rojas' },
-              { name: 'Lote Yapacaní', muni: 'Yapacaní', das: 28, ha: 90, client: 'Luis Quispe' },
-            ],
-            acopio: [],
-          }
-          const created: Field[] = []
-          for (const s of seeds[role]) {
-            const muni = ms.find((m) => m.properties.municipio === s.muni)
-            if (!muni) continue
-            const f: Field = {
-              id: newId(),
-              name: s.name,
-              municipio: s.muni,
-              lat: muni.properties.lat,
-              lon: muni.properties.lon,
-              crop: 'soja',
-              sowingDate: ago(s.das),
-              areaHa: s.ha,
-              client: s.client,
-              createdAt: Date.now() + created.length,
-            }
-            created.push(f)
-            await store.saveField(id, f)
-          }
-          if (created[0]) {
-            await store.saveLog(id, { id: newId(), fieldId: created[0].id, type: 'siembra', date: ago(52), text: 'Siembra directa, variedad intacta', createdAt: Date.now() - 52 * 86400000 })
-            await store.saveLog(id, { id: newId(), fieldId: created[0].id, type: 'aplicacion', date: ago(20), text: 'Herbicida post-emergente, 2 L/ha', createdAt: Date.now() - 20 * 86400000 })
-          }
+    if (role === 'admin') {
+      // El administrador de prueba ve a los otros tres usuarios de prueba
+      for (const r of ['productor', 'tecnico', 'acopio'] as Role[]) await seedDemo(r)
     }
+    await seedDemo(role)
     await hydrate(id, { name: du.name, email: du.email })
   }
 

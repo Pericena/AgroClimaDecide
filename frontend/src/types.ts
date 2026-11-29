@@ -1,4 +1,4 @@
-export type Role = 'productor' | 'tecnico' | 'acopio'
+export type Role = 'productor' | 'tecnico' | 'acopio' | 'admin'
 
 export interface Profile {
   uid: string
@@ -19,6 +19,7 @@ export interface Field {
   sowingDate?: string // YYYY-MM-DD
   areaHa?: number
   client?: string // útil para técnicos que atienden varios productores
+  owner?: string // solo lo completa el panel de administración
   createdAt: number
 }
 

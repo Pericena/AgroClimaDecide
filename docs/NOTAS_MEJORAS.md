@@ -39,6 +39,15 @@ Separar las dos evita que el buscador vea una pantalla de ingreso vacía y deja 
 - [x] Accesibilidad: foco visible, objetivos táctiles de al menos 44 px, respeto a "reducir movimiento", etiquetas en botones de icono.
 - [x] En la versión publicada no se muestran mensajes técnicos de desarrollo.
 
+## Segunda ronda: panel, mapa y datos de la NASA (hecho)
+
+- [x] **Panel de administración** (rol `admin`): usuarios y roles, parcelas, superficie, riesgo climático de todas las parcelas, actividad reciente, estado de las fuentes y CSV. En Firebase se habilita con el nodo `admins/<UID>` y las reglas de `database.rules.json`.
+- [x] **Mapa**: 5 capas de datos, 4 tipos de mapa (claro, calles, satélite, relieve) y **marcador de parcela**: clima de 7 días y lecturas de la NASA solo de ese punto, con opción de guardarlo como parcela.
+- [x] **Qué ven los satélites aquí**: quemas, salud de la tierra, calor máximo (umbral 38 °C) y agua en las raíces (mínimo 55 % para sembrar seguro).
+- [x] **Qué debe hacer el agricultor**: secuencia de siembras (1ra, 2da, 3ra) según el nivel de quemas del municipio, y cultivos sugeridos según el agua y el calor.
+- [x] **Tipografía más pequeña y ordenada**, carruseles deslizables y íconos propios en lugar de emojis.
+- Nota: la salud de la tierra y la secuencia de siembras salen de una heurística por focos de calor, no de análisis de suelo.
+
 ## Despliegue
 
 - [x] GitHub Pages con GitHub Actions (`.github/workflows/deploy.yml`): cada push a `main` publica.

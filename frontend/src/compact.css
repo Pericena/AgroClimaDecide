@@ -1,0 +1,94 @@
+/* ===== Tipografía compacta y carruseles =====
+   Tamaños más pequeños y ordenados: se carga al final para sobreescribir. */
+.phone { font-size: 13.5px; }
+.screen { padding: 16px 16px 104px; gap: 12px; }
+h3 { font-size: 14.5px; }
+h4 { margin: 0; font-size: 13.5px; font-weight: 700; }
+.muted { font-size: inherit; }
+.small { font-size: 11.5px; }
+.eyebrow { font-size: 10px; letter-spacing: .07em; }
+.display { font-size: 24px; }
+.home-head h1 { font-size: 19px; }
+.home-head .muted { font-size: 12px; }
+.page-head h1 { font-size: 20px; }
+.btn { font-size: 14px; padding: 13px; border-radius: 16px; }
+.btn-sm { font-size: 12.5px; padding: 10px 13px; }
+.pill { font-size: 12px; padding: 8px 13px; min-height: 36px; }
+.field span { font-size: 11.5px; }
+.field input, .field select { font-size: 14px; padding: 12px 13px; }
+.wc-temp { font-size: 46px; }
+.wc-cond { font-size: 13px; } .wc-date { font-size: 11.5px; } .wc-loc { font-size: 11.5px; }
+.wc-hours > div { font-size: 11px; } .wc-hours b { font-size: 13.5px; }
+.signal p { font-size: 13px; }
+.tile b { font-size: 16px; } .tile small { font-size: 10.5px; }
+.kpi b { font-size: 18px; } .kpi small { font-size: 10.5px; } .kpi span { font-size: 10.5px; }
+.decision b { font-size: 13.5px; } .decision small { font-size: 11.5px; }
+.why { font-size: 12.5px; }
+.tip { font-size: 12px; }
+.alert-row b { font-size: 13px; } .alert-row small { font-size: 11.5px; }
+.section-title h3 { font-size: 14px; }
+.kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kpi { padding: 10px; border-left-width: 3px; }
+.nav-item { font-size: 9.5px; }
+
+/* Títulos de sección con ícono */
+.sec { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.sec > span.sec-ic { width: 26px; height: 26px; border-radius: 9px; background: var(--g100); color: var(--g700); display: grid; place-items: center; flex: none; }
+.sec h3 { flex: 1; } .sec small { color: var(--muted); font-size: 11px; }
+
+/* Carrusel */
+.carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 2px 16px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.carousel::-webkit-scrollbar { display: none; }
+.carousel > * { scroll-snap-align: start; flex: none; }
+
+/* Lecturas de satélite */
+.sat { width: 168px; background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 2px 12px rgba(20, 35, 27, .06); border-top: 3px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+.sat-green { border-top-color: var(--green); } .sat-yellow { border-top-color: var(--yellow); } .sat-red { border-top-color: var(--red); }
+.sat-top { display: flex; align-items: center; justify-content: space-between; }
+.sat-ic { width: 30px; height: 30px; border-radius: 10px; background: var(--g100); color: var(--g700); display: grid; place-items: center; }
+.sat h4 { margin-top: 4px; }
+.sat-val { font-size: 20px; letter-spacing: -.03em; line-height: 1.1; }
+.sat p { margin: 2px 0 0; font-size: 11px; line-height: 1.4; color: var(--muted); }
+.sat small { margin-top: auto; padding-top: 6px; font-size: 9.5px; color: #8a998f; }
+
+/* Recomendación de cultivo */
+.advice { display: flex; gap: 11px; background: #fff; border-radius: 18px; padding: 13px; box-shadow: 0 2px 12px rgba(20, 35, 27, .05); border-left: 4px solid var(--green); }
+.advice-yellow { border-left-color: var(--yellow); } .advice-red { border-left-color: var(--red); }
+.advice-ic { width: 34px; height: 34px; border-radius: 11px; background: var(--g100); color: var(--g700); display: grid; place-items: center; flex: none; }
+.advice p { margin: 3px 0 7px; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.crop-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.crop-chips span { background: var(--g100); color: var(--g900); font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
+
+/* Línea de tiempo de siembras */
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.timeline li { display: flex; gap: 12px; position: relative; padding-bottom: 14px; }
+.timeline li:not(:last-child)::before { content: ''; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; background: var(--g100); }
+.tl-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--g700); color: #fff; display: grid; place-items: center; flex: none; z-index: 1; }
+.tl-body { background: #fff; border-radius: 16px; padding: 11px 12px; flex: 1; box-shadow: 0 2px 10px rgba(20, 35, 27, .05); }
+.tl-body small { color: var(--g600); font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+.tl-body h4 { margin: 2px 0 6px; }
+.tl-body p { margin: 7px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+
+/* Decisiones en carrusel */
+.dcard { width: 150px; background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 2px 12px rgba(20, 35, 27, .06); display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.dcard b { font-size: 13.5px; } .dcard small { font-size: 11px; color: var(--muted); line-height: 1.35; min-height: 30px; }
+.dcard .ic-sq { width: 36px; height: 36px; border-radius: 12px; }
+.dcard .dcard-top { display: flex; align-items: center; justify-content: space-between; }
+
+/* Cuadros de KPI en carrusel (más compactos) */
+.kpi-car .kpi { width: 128px; }
+
+/* ---- Administración ---- */
+.admin-chip { background: var(--g100); color: var(--g900); display: inline-flex; align-items: center; gap: 5px; font-size: 11px; }
+.risk-split { display: flex; gap: 8px; }
+.rs { flex: 1; border-radius: 14px; padding: 10px; text-align: center; color: #fff; }
+.rs b { display: block; font-size: 20px; line-height: 1.1; } .rs small { font-size: 10.5px; opacity: .92; }
+.rs-red { background: var(--red); } .rs-yellow { background: #d99a1c; } .rs-green { background: var(--green); }
+.adm-sub { display: block; color: var(--muted); font-size: 10.5px; margin-bottom: 2px; }
+.user-row { flex-direction: row; align-items: center; gap: 11px; padding: 11px 12px; }
+.user-row b { display: block; font-size: 13px; } .user-row small { display: block; color: var(--muted); font-size: 11px; margin-top: 1px; }
+.user-n { text-align: center; } .user-n b { font-size: 17px; } 
+.bars { gap: 9px; }
+.bar-row { display: grid; grid-template-columns: 96px 1fr 22px; align-items: center; gap: 9px; font-size: 11.5px; }
+.bar-row b { text-align: right; }
+.carousel { scroll-padding-left: 16px; }

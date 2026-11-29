@@ -7,7 +7,7 @@ Prototipo para el Hackathon Regional 2026 (Sede Santa Cruz), Reto 2: *Producir c
 
 La app cruza clima satelital (NASA POWER) y pronóstico (Open-Meteo) con la etapa del cultivo y devuelve un **semáforo** (verde, amarillo, rojo) con explicaciones en lenguaje claro y los números que las respaldan.
 
-> 📘 **Documentación para la evaluación:** [Documento técnico](docs/TECNICO.md) (arquitectura, fuentes de datos, IA, evidencia, ética, costos) · [Resumen no técnico](docs/NO_TECNICO.md) (problema, beneficio, de dónde salen los datos, texto del formulario) · [Guion del video demo y pitch](docs/GUION_DEMO.md) · Video animado: `/video.html` (equipo: Luishiño, Valeria y Ariene) · Página pública: `/` al correr la app. · [Notas de SEO, PWA y UX](docs/NOTAS_MEJORAS.md).
+> 📘 **Documentación para la evaluación:** [Documento técnico](docs/TECNICO.md) (arquitectura, fuentes de datos, IA, evidencia, ética, costos) · [Resumen no técnico](docs/NO_TECNICO.md) (problema, beneficio, de dónde salen los datos, texto del formulario) · [Guion del video demo y pitch](docs/GUION_DEMO.md) · Video animado: `/video.html` (equipo: Luishiño, Valeria y Ariane) · Página pública: `/` al correr la app. · [Notas de SEO, PWA y UX](docs/NOTAS_MEJORAS.md).
 
 ---
 

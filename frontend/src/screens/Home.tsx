@@ -1,0 +1,311 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useApp } from '../AppContext'
+import { getZonesRain, wxKind, wxLabel, type ZoneRain } from '../data/climate'
+import { SOY_ZONES } from '../data/municipios'
+import { evaluate, levelName } from '../data/rules'
+import { Icon, WxIcon } from '../components/Icons'
+import { Chip, Dot, Spinner, useWeather } from '../components/ui'
+import { FleetKpis, Kpi } from '../components/Kpis'
+import { ShareButtons, alertText } from '../components/Share'
+import type { Decision, Field, Level } from '../types'
+
+export interface Place {
+  name: string
+  sub: string
+  lat: number
+  lon: number
+  field?: Field
+}
+
+export function usePlace(activeId: string | null): Place | null {
+  const { fields, munis, profile } = useApp()
+  return useMemo(() => {
+    const f = fields.find((x) => x.id === activeId) ?? (activeId === null ? fields[0] : undefined)
+    if (f) return { name: f.name, sub: f.municipio, lat: f.lat, lon: f.lon, field: f }
+    const target = activeId?.startsWith('muni:') ? activeId.slice(5) : profile?.municipio
+    const m = munis.find((x) => x.properties.municipio === target)
+    return m ? { name: m.properties.municipio, sub: 'Santa Cruz', lat: m.properties.lat, lon: m.properties.lon } : null
+  }, [fields, munis, profile, activeId])
+}
+
+const greeting = () => {
+  const h = new Date().getHours()
+  return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'
+}
+
+const dateLong = () =>
+  new Date().toLocaleDateString('es-BO', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase())
+
+const decisionIcon = { sembrar: 'seed', aplicar: 'spray', cosechar: 'wheat' } as const
+
+export function Home({
+  activeId,
+  setActiveId,
+  openDetail,
+  go,
+}: {
+  activeId: string | null
+  setActiveId: (id: string | null) => void
+  openDetail: (d: Decision['id']) => void
+  go: (t: 'map' | 'new') => void
+}) {
+  const { profile, fields } = useApp()
+  const place = usePlace(activeId)
+  const { data: wx, loading, error } = useWeather(place?.lat, place?.lon)
+  const ev = useMemo(() => (wx ? evaluate(wx.daily, wx.todayIdx, place?.field?.sowingDate) : null), [wx, place])
+
+  if (profile?.role === 'acopio') return <Zones />
+
+  const first = (profile?.name || '').split(' ')[0]
+  return (
+    <div className="screen">
+      <header className="home-head">
+        <div>
+          <span className="muted">{greeting()}</span>
+          <h1>{first || 'Productor'}</h1>
+        </div>
+        <button className="round-btn" aria-label="Alertas" onClick={() => document.getElementById('alertas')?.scrollIntoView({ behavior: 'smooth' })}>
+          <Icon name="bell" />
+          {ev && ev.overall !== 'green' && ev.overall !== 'na' && <span className="badge-dot" />}
+        </button>
+      </header>
+
+      <div className="chips scroll-x">
+        {fields.map((f) => (
+          <button key={f.id} className={`pill ${place?.field?.id === f.id ? 'on' : ''}`} onClick={() => setActiveId(f.id)}>
+            {f.name}
+          </button>
+        ))}
+        <button className="pill add" onClick={() => go('new')}>
+          <Icon name="plus" size={16} /> Parcela
+        </button>
+      </div>
+
+      {!place || (loading && !wx) ? (
+        <Spinner label="Consultando NASA POWER y pronóstico…" />
+      ) : error && !wx ? (
+        <p className="notice">{error}</p>
+      ) : wx && ev ? (
+        <>
+          <section className="weather-card">
+            <div className="wc-top">
+              <div>
+                <span className="wc-loc">
+                  <Icon name="pin" size={14} /> {place.name} · {place.sub}
+                </span>
+                <div className="wc-temp">{Math.round(wx.now.temp)}°</div>
+                <div className="wc-cond">{wxLabel(wx.now.code)}</div>
+                <div className="wc-date">{dateLong()}</div>
+              </div>
+              <div className="wc-icon">
+                <WxIcon kind={wxKind(wx.now.code)} size={74} />
+              </div>
+            </div>
+            <div className="wc-hours">
+              {wx.hours.map((h, i) => (
+                <div key={i} className={i === 0 ? 'on' : ''}>
+                  <span>{h.label}</span>
+                  <WxIcon kind={wxKind(h.code)} size={24} />
+                  <b>{Math.round(h.temp)}°</b>
+                  <small>{h.pop}%</small>
+                </div>
+              ))}
+            </div>
+            {wx.offline && <div className="wc-off">Sin conexión: mostrando datos guardados</div>}
+          </section>
+
+          <section id="alertas" className={`signal signal-${ev.overall}`}>
+            <div className="signal-ic">
+              <Icon name={ev.overall === 'green' ? 'check' : 'alert'} size={26} />
+            </div>
+            <div>
+              <span className="eyebrow">{levelName[ev.overall]}</span>
+              <p>{ev.headline}</p>
+            </div>
+          </section>
+
+          <ShareButtons text={alertText(place.name, place.sub, ev)} />
+
+          {place.field ? (
+            <section className="card stage-card">
+              <div className="between">
+                <div>
+                  <span className="eyebrow">Etapa del cultivo</span>
+                  <h3>{ev.stage ? ev.stage.name : 'Sin sembrar'}</h3>
+                </div>
+                {ev.das !== undefined && ev.das >= 0 && <span className="muted small">Día {ev.das}</span>}
+              </div>
+              {ev.das !== undefined && ev.das >= 0 && (
+                <>
+                  <div className="bar">
+                    <i style={{ width: `${Math.min(100, ((ev.das ?? 0) / 125) * 100)}%` }} />
+                  </div>
+                  <div className="between small muted">
+                    <span>Siembra {place.field.sowingDate}</span>
+                    <span>{ev.daysToHarvest === 0 ? 'Cosecha' : `${ev.daysToHarvest} días a cosecha`}</span>
+                  </div>
+                </>
+              )}
+            </section>
+          ) : (
+            <section className="card nudge">
+              <p>
+                <strong>Agrega tu parcela</strong> con su fecha de siembra para ver la etapa del cultivo y recomendaciones de aplicación y cosecha.
+              </p>
+              <button className="btn btn-primary btn-sm" onClick={() => go('new')}>
+                Agregar parcela
+              </button>
+            </section>
+          )}
+
+          <div className="tiles">
+            <Tile icon="drop" label="Suelo" value={ev.metrics.soil !== null ? `${(ev.metrics.soil * 100).toFixed(0)}%` : '—'} level={ev.alerts[0].level} />
+            <Tile icon="cal" label="Lluvia 7 d" value={`${ev.metrics.rain7.toFixed(0)} mm`} level={ev.alerts[1].level} />
+            <Tile icon="thermo" label="Máx. 3 d" value={`${ev.metrics.tmaxNext3.toFixed(0)}°`} level={ev.alerts[2].level} />
+          </div>
+
+          <FleetKpis onPick={(id) => { setActiveId(id); document.querySelector('.content')?.scrollTo({ top: 0, behavior: 'smooth' }) }} />
+
+          <div className="section-title">
+            <h3>Qué decidir hoy</h3>
+          </div>
+          <div className="stack-sm">
+            {ev.decisions.map((d) => (
+              <button key={d.id} className="decision" onClick={() => openDetail(d.id)}>
+                <span className={`ic-sq ic-${d.level}`}>
+                  <Icon name={decisionIcon[d.id]} />
+                </span>
+                <span className="grow">
+                  <b>{d.label}</b>
+                  <small>{d.headline}</small>
+                </span>
+                <Dot level={d.level} />
+                <Icon name="right" size={18} />
+              </button>
+            ))}
+          </div>
+          <p className="muted small center src">
+            Lluvia y temperatura observadas: NASA POWER · Pronóstico: Open-Meteo. Reglas orientativas: no reemplazan al técnico.
+          </p>
+        </>
+      ) : null}
+    </div>
+  )
+}
+
+function Tile({ icon, label, value, level }: { icon: string; label: string; value: string; level: Level }) {
+  return (
+    <div className="tile">
+      <span className="tile-ic">
+        <Icon name={icon} size={18} />
+      </span>
+      <small>{label}</small>
+      <b>{value}</b>
+      <Dot level={level} />
+    </div>
+  )
+}
+
+/** Vista para acopio y agroindustria: riesgo esperado por zona soyera. */
+function Zones() {
+  const { munis, profile } = useApp()
+  const [zones, setZones] = useState<ZoneRain[] | null>(null)
+  const [err, setErr] = useState(false)
+
+  useEffect(() => {
+    if (!munis.length) return
+    const pts = SOY_ZONES.map((n) => munis.find((m) => m.properties.municipio === n))
+      .filter((m): m is NonNullable<typeof m> => Boolean(m))
+      .map((m) => ({ name: m.properties.municipio, lat: m.properties.lat, lon: m.properties.lon }))
+    getZonesRain(pts)
+      .then(setZones)
+      .catch(() => setErr(true))
+  }, [munis])
+
+  const levelOf = (z: ZoneRain): Level => {
+    const supply = z.rain7 + z.next7
+    return supply < 25 ? 'red' : supply < 45 ? 'yellow' : 'green'
+  }
+  const counts = zones ? { red: zones.filter((z) => levelOf(z) === 'red').length, yellow: zones.filter((z) => levelOf(z) === 'yellow').length } : null
+
+  return (
+    <div className="screen">
+      <header className="home-head">
+        <div>
+          <span className="muted">{greeting()}</span>
+          <h1>{(profile?.name || 'Acopio').split(' ')[0]}</h1>
+        </div>
+      </header>
+      <section className="weather-card">
+        <span className="wc-loc">
+          <Icon name="map" size={14} /> Zonas soyeras · Santa Cruz
+        </span>
+        <h2 className="wc-big">Riesgo esperado por zona</h2>
+        <p className="wc-cond">
+          Lluvia de los últimos 7 días + pronóstico de los próximos 7 días frente a una necesidad de referencia de ~30 mm/semana.
+        </p>
+        {counts && (
+          <div className="wc-hours" style={{ marginTop: 12 }}>
+            <div className="on">
+              <b>{counts.red}</b>
+              <small>zonas en riesgo</small>
+            </div>
+            <div>
+              <b>{counts.yellow}</b>
+              <small>en atención</small>
+            </div>
+            <div>
+              <b>{zones!.length - counts.red - counts.yellow}</b>
+              <small>favorables</small>
+            </div>
+          </div>
+        )}
+      </section>
+      {zones && counts && (
+        <div className="kpi-grid">
+          <Kpi label="Zonas monitoreadas" value={String(zones.length)} sub="soyeras de Santa Cruz" />
+          <Kpi label="Zonas favorables" value={`${Math.round(((zones.length - counts.red - counts.yellow) / zones.length) * 100)}%`} tone={counts.red ? 'yellow' : 'green'} />
+          <Kpi label="Zonas en riesgo" value={String(counts.red)} sub={`${counts.yellow} en atención`} tone={counts.red ? 'red' : 'green'} />
+          <Kpi label="Lluvia 7 d previstos" value={`${(zones.reduce((s, z) => s + z.next7, 0) / zones.length).toFixed(0)} mm`} sub="promedio de zonas" />
+          <Kpi label="Zona más seca" value={[...zones].sort((a, b) => a.rain7 + a.next7 - (b.rain7 + b.next7))[0].name} />
+          <Kpi label="Máx. 3 d (prom.)" value={`${(zones.reduce((s, z) => s + z.tmaxNext3, 0) / zones.length).toFixed(0)}°`} />
+        </div>
+      )}
+      {!zones && !err && <Spinner label="Consultando zonas…" />}
+      {err && <p className="notice">No se pudo obtener el pronóstico de las zonas.</p>}
+      <div className="stack-sm">
+        {zones
+          ?.slice()
+          .sort((a, b) => a.rain7 + a.next7 - (b.rain7 + b.next7))
+          .map((z) => {
+            const lv = levelOf(z)
+            return (
+              <div className="card zone" key={z.name}>
+                <div className="between">
+                  <b>{z.name}</b>
+                  <Chip level={lv}>{levelName[lv]}</Chip>
+                </div>
+                <div className="zone-nums">
+                  <span>
+                    <small>7 d pasados</small>
+                    {z.rain7.toFixed(0)} mm
+                  </span>
+                  <span>
+                    <small>7 d previstos</small>
+                    {z.next7.toFixed(0)} mm
+                  </span>
+                  <span>
+                    <small>Máx. 3 d</small>
+                    {z.tmaxNext3.toFixed(0)}°
+                  </span>
+                </div>
+              </div>
+            )
+          })}
+      </div>
+      <p className="muted small center src">
+        Una zona en riesgo hídrico puede traducirse en menor volumen o retraso de cosecha hacia el acopio. Estimación orientativa, no un pronóstico de rendimiento.
+      </p>
+    </div>
+  )
+}

@@ -1,0 +1,13 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+backend/.env
+.claude/settings.local.json
+
+# Dependencias y builds
+node_modules/
+dist/
+backend/.venv/
+__pycache__/
+*.pyc

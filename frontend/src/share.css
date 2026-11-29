@@ -1,0 +1,4 @@
+.share { display: flex; gap: 9px; }
+.share-btn { flex: 1; text-align: center; padding: 12px 8px; border-radius: 14px; font-weight: 700; font-size: 13px; text-decoration: none; color: #fff; }
+.share-btn.wa { background: #1fa855; }
+.share-btn.tg { background: #2a8fd1; }

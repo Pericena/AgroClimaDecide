@@ -1,0 +1,10 @@
+.map-stats { display: flex; gap: 12px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.map-stats span { display: inline-flex; align-items: center; gap: 5px; }
+.map-stats i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.map-legend b { font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+.map { background: #e9f0ea; }
+.muni-tip { background: #0b4a2c; color: #fff; border: 0; border-radius: 8px; padding: 4px 9px; font: 600 12px 'Plus Jakarta Sans', sans-serif; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.muni-tip::before { display: none; }
+.leaflet-top.leaflet-right { top: 128px; }
+.leaflet-bar a { border-radius: 10px !important; }
+.sheet-x { display: block; top: 6px; right: 12px; font-size: 26px; line-height: 1; z-index: 2; }

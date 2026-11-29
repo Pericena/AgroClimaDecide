@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css'
 import './styles.css'
 import './auth.css'
 import './share.css'
+import './map.css'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(
